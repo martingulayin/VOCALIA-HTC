@@ -5427,7 +5427,7 @@ guardarDocDeleg = async function() {
     const stat = document.getElementById('dd-archivo-stat');
     prog.style.display = 'block'; bar.style.width = '30%';
     stat.textContent = 'Subiendo archivo…';
-    const filePath = `delegaciones/${delegActual}/${Date.now()}_${archivo.name}`;
+    const filePath = `delegaciones/${delegActual}/${Date.now()}_${nombreArchivoSeguro(archivo.name)}`;
     const { data: upData, error: upErr } = await sb.storage
       .from('documentos Vocalia')
       .upload(filePath, archivo, { cacheControl: '3600', upsert: false });
@@ -5788,7 +5788,7 @@ guardarMaterial = async function() {
     bar.style.width = '30%';
     stat.textContent = 'Subiendo archivo…';
 
-    const filePath = `capacitaciones/${capId}/${Date.now()}_${archivo.name}`;
+    const filePath = `capacitaciones/${capId}/${Date.now()}_${nombreArchivoSeguro(archivo.name)}`;
     const { data: upData, error: upErr } = await sb.storage
       .from('documentos Vocalia')
       .upload(filePath, archivo, { cacheControl: '3600', upsert: false });
@@ -7008,7 +7008,7 @@ async function guardarDocSede() {
     const stat = document.getElementById('sd-archivo-stat');
     prog.style.display = 'block'; bar.style.width = '30%';
     stat.textContent = 'Subiendo archivo…';
-    const filePath = `sede/${sedeActual}/${Date.now()}_${archivo.name}`;
+    const filePath = `sede/${sedeActual}/${Date.now()}_${nombreArchivoSeguro(archivo.name)}`;
     const { data: upData, error: upErr } = await sb.storage
       .from('documentos Vocalia')
       .upload(filePath, archivo, { cacheControl: '3600', upsert: false });
@@ -7116,7 +7116,7 @@ async function guardarHerramienta() {
     const stat = document.getElementById('h-archivo-stat');
     prog.style.display = 'block'; bar.style.width = '30%';
     stat.textContent = 'Subiendo archivo…';
-    const filePath = `herramientas/${Date.now()}_${archivo.name}`;
+    const filePath = `herramientas/${Date.now()}_${nombreArchivoSeguro(archivo.name)}`;
     const { data: upData, error: upErr } = await sb.storage
       .from('documentos Vocalia')
       .upload(filePath, archivo, { cacheControl: '3600', upsert: false });
