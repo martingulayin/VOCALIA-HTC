@@ -3381,7 +3381,18 @@ body.modo-invitado #banner-invitado{display:flex;}
         </div>
       </div>
       <div class="form-field"><label>Municipio / Referencia (opcional)</label><input type="text" id="pt-ref" placeholder="Ej: Municipalidad de Azul"></div>
-      <div class="form-field"><label>Link externo (Drive, etc.)</label><input type="url" id="pt-link" placeholder="https://…"></div>
+      <div class="form-field">
+        <label>Subir archivo <span style="font-weight:400;color:var(--muted);">(PDF, Word, Excel, etc. — máx. 20 MB)</span></label>
+        <input type="file" id="pt-archivo" accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.png,.jpg,.jpeg,.gif,.webp,.txt,.csv,.zip"
+          style="font-size:.78rem;padding:.35rem 0;color:var(--text);" onchange="if(this.files[0]) document.getElementById('pt-link').value='';">
+        <div id="pt-archivo-prog" style="display:none;margin-top:.4rem;">
+          <div style="height:4px;background:var(--border);border-radius:2px;overflow:hidden;">
+            <div id="pt-archivo-bar" style="height:100%;width:0%;background:var(--gold);transition:width .3s;"></div>
+          </div>
+          <div id="pt-archivo-stat" style="font-size:.68rem;color:var(--muted);margin-top:.3rem;"></div>
+        </div>
+      </div>
+      <div class="form-field"><label>O link externo (Drive, etc.)</label><input type="url" id="pt-link" placeholder="https://…" oninput="if(this.value.trim()) document.getElementById('pt-archivo').value='';"></div>
       <div class="form-field"><label>Descripción (opcional)</label><textarea id="pt-desc" rows="2" placeholder="Breve descripción…"></textarea></div>
       <div class="form-msg" id="pt-msg"></div>
     </div>
@@ -5185,13 +5196,25 @@ async function cargarEventos() {
   renderCalendario();
 }
 
+function fmtFechaHerr(v) {
+  // La columna 'actualizado' es de tipo fecha (AAAA-MM-DD). Para mostrar: dd/mm/aaaa.
+  // Si ya viene como dd/mm/aaaa (dato viejo / local), se deja igual.
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(v || '');
+  return m ? `${m[3]}/${m[2]}/${m[1]}` : (v || '');
+}
+function fechaHoyISO() {
+  // AAAA-MM-DD en hora local (evita el corrimiento de día de toISOString() en UTC)
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+
 async function cargarHerramientas() {
   const { data, error } = await sb.from('herramientas')
     .select('*').order('created_at', { ascending: false });
   if(error || !data) return;
   HERRAMIENTAS = data.map(h => ({
     id: h.id, nombre: h.nombre, tipo: h.tipo, desc: h.descripcion,
-    link: h.link, accion: h.accion, actualizado: h.actualizado,
+    link: h.link, accion: h.accion, actualizado: fmtFechaHerr(h.actualizado),
   }));
   renderHerramientas();
 }
@@ -5554,24 +5577,57 @@ eliminarActDeleg = async function(idx) {
 // BIBLIOTECA — PAPELES
 guardarPapel = async function() {
   const titulo = document.getElementById('pt-titulo').value.trim();
-  const link   = document.getElementById('pt-link').value.trim();
+  let   link   = document.getElementById('pt-link').value.trim();
   const desc   = document.getElementById('pt-desc').value.trim();
   const tipo   = document.getElementById('pt-tipo').value;
   const anio   = document.getElementById('pt-anio').value;
   const ref    = document.getElementById('pt-ref').value.trim();
+  const archivo = document.getElementById('pt-archivo')?.files[0];
   if(!titulo){ setMsg('pt-msg','Ingresá el título.','err'); return; }
+  if(!archivo && !link){ setMsg('pt-msg','Subí un archivo o ingresá un link.','err'); return; }
+  if(link && !/^https?:\/\//i.test(link)){ setMsg('pt-msg','El link debe empezar con http:// o https://','err'); return; }
+  if(archivo) {
+    const ext = archivo.name.split('.').pop().toLowerCase();
+    if(!UPLOAD_EXTS_OK.includes(ext)){ setMsg('pt-msg',`Tipo de archivo no permitido (.${ext}).`,'err'); return; }
+    if(archivo.size > UPLOAD_MAX_MB * 1024 * 1024){ setMsg('pt-msg',`El archivo supera el máximo de ${UPLOAD_MAX_MB} MB.`,'err'); return; }
+  }
+  let filePath = null;
+  if(archivo && SUPABASE_LISTO) {
+    const prog = document.getElementById('pt-archivo-prog');
+    const bar  = document.getElementById('pt-archivo-bar');
+    const stat = document.getElementById('pt-archivo-stat');
+    prog.style.display = 'block'; bar.style.width = '30%';
+    stat.textContent = 'Subiendo archivo…';
+    filePath = `papeles/${anio}/${Date.now()}_${nombreArchivoSeguro(archivo.name)}`;
+    const { error: upErr } = await sb.storage
+      .from('documentos Vocalia')
+      .upload(filePath, archivo, { cacheControl: '3600', upsert: false });
+    if(upErr) {
+      prog.style.display='none'; bar.style.width='0%';
+      setMsg('pt-msg','❌ Error al subir: ' + upErr.message,'err'); return;
+    }
+    bar.style.width = '80%';
+    const { data: signed } = await sb.storage.from('documentos Vocalia').createSignedUrl(filePath, 31536000);
+    link = signed?.signedUrl || filePath;
+    bar.style.width = '100%'; stat.textContent = '✅ Archivo subido.';
+    setTimeout(()=>{ prog.style.display='none'; bar.style.width='0%'; stat.textContent=''; }, 2000);
+  }
   if(SUPABASE_LISTO) {
     const { data, error } = await sb.from('papeles').insert({
       titulo, tipo, anio, ref, link, descripcion: desc, autor_id: usuarioActual?.id
     }).select().single();
-    if(error){ setMsg('pt-msg','❌ Error al guardar: ' + error.message,'err'); return; }
+    if(error){
+      // no dejar el archivo huérfano en Storage si falló el registro
+      if(filePath) await sb.storage.from('documentos Vocalia').remove([filePath]);
+      setMsg('pt-msg','❌ Error al guardar: ' + error.message,'err'); return;
+    }
     if(data) PAPELES.unshift({ id:data.id, titulo, tipo, anio, ref, link, desc });
     await logAct('crear','papeles',`Nuevo papel: ${titulo}`);
   } else {
     PAPELES.unshift({ titulo, tipo, anio, ref, link, desc });
   }
   setMsg('pt-msg','✅ Papel cargado.','ok');
-  setTimeout(()=>{ cerrarModal('modal-papel'); renderPapeles(); limpiar(['pt-titulo','pt-ref','pt-link','pt-desc']); setMsg('pt-msg','',''); },1000);
+  setTimeout(()=>{ cerrarModal('modal-papel'); renderPapeles(); limpiar(['pt-titulo','pt-ref','pt-link','pt-desc']); const fa=document.getElementById('pt-archivo'); if(fa) fa.value=''; setMsg('pt-msg','',''); },1000);
 };
 
 eliminarPapel = async function(idx) {
@@ -7076,7 +7132,8 @@ async function guardarHerramienta() {
     setTimeout(()=>{ prog.style.display='none'; bar.style.width='0%'; stat.textContent=''; }, 2000);
   }
 
-  const fechaHoy = new Date().toLocaleDateString('es-AR');
+  const fechaHoy = new Date().toLocaleDateString('es-AR');   // para mostrar
+  const fechaISO = fechaHoyISO();                             // para la base (columna date)
 
   if(SUPABASE_LISTO) {
     if(editIdx !== '') {
@@ -7084,7 +7141,7 @@ async function guardarHerramienta() {
       const h = HERRAMIENTAS[parseInt(editIdx)];
       const { error } = await sb.from('herramientas').update({
         nombre, tipo, descripcion: desc, link, accion,
-        actualizado: fechaHoy,
+        actualizado: fechaISO,
       }).eq('id', h.id);
       if(error){ setMsg('h-msg','❌ Error al actualizar: ' + error.message,'err'); return; }
       HERRAMIENTAS[parseInt(editIdx)] = { ...h, nombre, tipo, desc, link, accion, actualizado: fechaHoy };
@@ -7093,7 +7150,7 @@ async function guardarHerramienta() {
       // Crear nueva
       const { data, error } = await sb.from('herramientas').insert({
         nombre, tipo, descripcion: desc, link, accion,
-        actualizado: fechaHoy,
+        actualizado: fechaISO,
         autor_id: usuarioActual?.id,
       }).select().single();
       if(error){ setMsg('h-msg','❌ Error al guardar: ' + error.message,'err'); return; }
@@ -7379,7 +7436,7 @@ function renderPapeles() {
         <div class="doc-meta">${tipoLabel[p.tipo]||'Otro'} · ${esc(p.anio)}${p.ref?' · '+esc(p.ref):''}${p.desc?' · '+esc(p.desc):''}</div>
       </div>
       ${p.link?`<a href="${escUrl(p.link)}" target="_blank" class="doc-dl">↗ Abrir</a>`:''}
-      <button class="doc-del" onclick="eliminarPapel(${i})">🗑</button>
+      <button class="doc-del" onclick="eliminarPapel(${PAPELES.indexOf(p)})">🗑</button>
     </div>`).join('');
 }
 
