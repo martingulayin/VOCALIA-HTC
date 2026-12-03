@@ -2666,14 +2666,17 @@ body.modo-invitado #banner-invitado{display:flex;}
 
 <!-- ══ MODAL BIENVENIDA ══ -->
 <div class="modal-overlay open" id="modal-bienvenida" style="z-index:99999;align-items:center;">
-  <div style="background:#0F2340;border:1px solid rgba(74,158,224,.2);border-radius:14px;padding:2.4rem 2.2rem 2rem;max-width:460px;width:100%;position:relative;text-align:center;font-family:'Inter',sans-serif;">
+  <div style="background:#0F2340;border:1px solid rgba(74,158,224,.2);border-radius:14px;padding:2.6rem 2.6rem 2.2rem;max-width:580px;width:100%;position:relative;text-align:center;font-family:'Inter',sans-serif;">
     <button onclick="cerrarBienvenida()" style="position:absolute;top:1rem;right:1.1rem;font-size:1rem;color:#4A6A8A;cursor:pointer;background:none;border:none;line-height:1;">✕</button>
     <div style="font-size:.6rem;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:rgba(74,158,224,.6);margin-bottom:.9rem;">H. Tribunal de Cuentas · Prov. de Buenos Aires</div>
     <div style="font-size:2.1rem;font-weight:900;color:#fff;line-height:1.05;letter-spacing:-.03em;margin-bottom:.3rem;">Bienvenido/a al<br><span style="color:#4A9EE0;">Portal Vocalía</span></div>
     <div style="font-size:.78rem;color:#4A6A8A;margin-bottom:1.4rem;">Municipalidades "B" · Portal interno 2026</div>
     <div style="width:36px;height:2px;background:rgba(74,158,224,.3);margin:0 auto 1.4rem;"></div>
-    <div style="font-size:.82rem;color:#8AA4BE;line-height:1.65;margin-bottom:1.8rem;max-width:340px;margin-left:auto;margin-right:auto;">
+    <div style="font-size:.95rem;color:#8AA4BE;line-height:1.65;margin-bottom:1.8rem;max-width:460px;margin-left:auto;margin-right:auto;">
       Este espacio reúne los <strong style="color:#4A9EE0;font-weight:600;">comunicados, normativa, cronograma y herramientas</strong> de uso interno del equipo de la Vocalía.
+      <div style="margin-top:.9rem;padding-top:.9rem;border-top:1px solid rgba(74,158,224,.15);font-size:.88rem;color:#7F9AB5;line-height:1.6;">
+        El portal es un espacio de comunicación y consulta de apoyo. No constituye un repositorio de documentación ni reemplaza los sistemas y archivos institucionales del Tribunal.
+      </div>
     </div>
     <button onclick="cerrarBienvenida()" style="display:inline-flex;align-items:center;gap:.5rem;background:#4A9EE0;color:#0F2340;font-family:'Inter',sans-serif;font-size:.82rem;font-weight:800;letter-spacing:.04em;padding:.75rem 2rem;border-radius:8px;border:none;cursor:pointer;">→ &nbsp;Ingresar al portal</button>
   </div>
@@ -2788,116 +2791,14 @@ body.modo-invitado #banner-invitado{display:flex;}
 </div>
 
 <!-- ══ MODAL ACTIVIDAD ══ -->
-<style>
-#modal-actividad .aud-tabs{display:flex;gap:.2rem;padding:.5rem 1.2rem 0;border-bottom:1px solid var(--border);overflow-x:auto;flex-shrink:0;}
-#modal-actividad .aud-tab{background:none;border:none;padding:.55rem .9rem;font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap;}
-#modal-actividad .aud-tab.active{color:var(--navy);border-bottom-color:#2F7FC1;}
-#modal-actividad .aud-filtros{display:flex;flex-wrap:wrap;gap:.55rem;align-items:flex-end;padding:.75rem 1.2rem;background:var(--cream);border-bottom:1px solid var(--border);flex-shrink:0;}
-#modal-actividad .aud-filtros label{display:flex;flex-direction:column;gap:.2rem;font-size:.58rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);}
-#modal-actividad .aud-filtros input,#modal-actividad .aud-filtros select{font-size:.75rem;padding:.35rem .5rem;border:1px solid var(--border);border-radius:5px;background:#fff;color:var(--text);max-width:170px;}
-#modal-actividad .aud-btn{font-size:.7rem;font-weight:700;padding:.4rem .8rem;border-radius:5px;border:1.5px solid var(--navy);background:var(--navy);color:#fff;cursor:pointer;}
-#modal-actividad .aud-btn.sec{background:transparent;color:var(--navy);}
-#modal-actividad .aud-scroll{max-height:56vh;overflow:auto;}
-#modal-actividad .aud-info{padding:.45rem 1.2rem;font-size:.66rem;color:var(--muted);border-bottom:1px solid var(--border);}
-#modal-actividad .aud-vacio{padding:2rem 1.2rem;text-align:center;color:var(--muted);font-size:.82rem;font-style:italic;}
-#modal-actividad .aud-error{padding:1.2rem;color:var(--red);font-size:.78rem;line-height:1.5;}
-#modal-actividad table.aud-tabla{width:100%;border-collapse:collapse;font-size:.74rem;}
-#modal-actividad .aud-tabla th{position:sticky;top:0;background:var(--navy);color:#fff;text-align:left;font-size:.58rem;letter-spacing:.08em;text-transform:uppercase;padding:.5rem .7rem;white-space:nowrap;}
-#modal-actividad .aud-tabla td{padding:.5rem .7rem;border-bottom:1px solid var(--border);vertical-align:top;color:var(--text);}
-#modal-actividad .aud-tabla td.num{text-align:right;font-variant-numeric:tabular-nums;}
-#modal-actividad .aud-nowrap{white-space:nowrap;}
-#modal-actividad .aud-sub{font-size:.62rem;color:var(--muted);}
-#modal-actividad .aud-chip{display:inline-block;font-size:.62rem;font-weight:700;padding:.12rem .45rem;border-radius:4px;white-space:nowrap;}
-#modal-actividad .aud-chip.alta{background:rgba(30,107,82,.12);color:#1E6B52;}
-#modal-actividad .aud-chip.modificacion{background:rgba(47,127,193,.14);color:#1F5E99;}
-#modal-actividad .aud-chip.baja{background:rgba(192,57,43,.12);color:#C0392B;}
-#modal-actividad .aud-chip.neutro{background:#E8EEF5;color:var(--navy);}
-#modal-actividad .aud-ver{background:none;border:1px solid var(--border);border-radius:4px;font-size:.62rem;padding:.15rem .45rem;color:var(--muted);cursor:pointer;}
-#modal-actividad tr.aud-det td{background:#F7FAFD;font-size:.7rem;}
-#modal-actividad .aud-cmb{margin:.15rem 0;word-break:break-word;}
-#modal-actividad .aud-cap{font-size:.6rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#C0392B;margin-bottom:.25rem;}
-#modal-actividad .aud-antes{color:#C0392B;text-decoration:line-through;}
-#modal-actividad .aud-desp{color:#1E6B52;}
-#modal-actividad .aud-meta{margin-top:.4rem;font-size:.62rem;color:var(--muted);}
-#modal-actividad .aud-est{padding:1rem 1.2rem 1.4rem;}
-#modal-actividad .aud-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:.6rem;margin-bottom:1.1rem;}
-#modal-actividad .aud-kpi{border:1px solid var(--border);border-radius:8px;padding:.7rem .8rem;background:#fff;}
-#modal-actividad .aud-kpi b{display:block;font-size:1.5rem;color:var(--navy);line-height:1.1;font-variant-numeric:tabular-nums;}
-#modal-actividad .aud-kpi span{font-size:.62rem;color:var(--muted);line-height:1.3;display:block;margin-top:.2rem;}
-#modal-actividad .aud-h{font-size:.66rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--navy);margin:1.1rem 0 .15rem;}
-#modal-actividad .aud-nota{font-size:.62rem;color:var(--muted);margin-bottom:.5rem;}
-#modal-actividad .aud-chart{position:relative;padding-left:2rem;}
-#modal-actividad .aud-ymax{position:absolute;left:0;top:-.1rem;font-size:.58rem;color:var(--muted);font-variant-numeric:tabular-nums;}
-#modal-actividad .aud-plot{display:flex;align-items:flex-end;gap:2px;height:130px;border-bottom:1px solid #9FB3C8;background:linear-gradient(to bottom,transparent calc(50% - .5px),#E3EAF2 calc(50% - .5px),#E3EAF2 calc(50% + .5px),transparent calc(50% + .5px));}
-#modal-actividad .aud-col{flex:1;min-width:2px;height:100%;display:flex;align-items:flex-end;cursor:default;outline:none;}
-#modal-actividad .aud-col:hover .aud-bar,#modal-actividad .aud-col:focus .aud-bar{background:#1F5E99;}
-#modal-actividad .aud-bar{display:block;width:100%;background:#2F7FC1;border-radius:4px 4px 0 0;}
-#modal-actividad .aud-pocos .aud-plot,#modal-actividad .aud-pocos .aud-xl{gap:10px;}
-#modal-actividad .aud-pocos .aud-col,#modal-actividad .aud-pocos .aud-xl span{flex:0 0 52px;}
-#modal-actividad .aud-xl{display:flex;gap:2px;margin-top:.25rem;}
-#modal-actividad .aud-xl span{flex:1;min-width:2px;font-size:.56rem;color:var(--muted);white-space:nowrap;overflow:visible;}
-#modal-actividad .aud-hrow{display:grid;grid-template-columns:110px 1fr 44px;gap:.6rem;align-items:center;margin:.3rem 0;font-size:.74rem;}
-#modal-actividad .aud-htrack{height:14px;position:relative;}
-#modal-actividad .aud-hbar{display:block;height:100%;background:#2F7FC1;border-radius:0 4px 4px 0;min-width:2px;}
-#modal-actividad .aud-hval{text-align:right;font-variant-numeric:tabular-nums;font-weight:700;color:var(--navy);}
-#modal-actividad .aud-sin{font-weight:700;color:#C0392B;}
-.aud-tip{position:fixed;z-index:100000;background:var(--navy);color:#fff;font-size:.68rem;padding:.35rem .55rem;border-radius:5px;pointer-events:none;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.25);}
-</style>
 <div class="modal-overlay" id="modal-actividad">
-  <div class="modal-box" style="max-width:1020px;">
+  <div class="modal-box" style="max-width:580px;">
     <div class="modal-head">
-      <div class="modal-title">📋 Auditoría y uso del portal</div>
+      <div class="modal-title">📋 Actividad reciente</div>
       <button class="modal-close" onclick="cerrarModal('modal-actividad')">✕</button>
     </div>
-    <div class="aud-tabs" role="tablist">
-      <button class="aud-tab active" data-tab="auditoria" role="tab" onclick="audCambiarTab('auditoria')">Auditoría</button>
-      <button class="aud-tab" data-tab="accesos" role="tab" onclick="audCambiarTab('accesos')">Accesos</button>
-      <button class="aud-tab" data-tab="estadisticas" role="tab" onclick="audCambiarTab('estadisticas')">Estadísticas</button>
-    </div>
-    <div class="modal-body" style="padding:0;overflow:auto;">
-      <div id="actividad-lista" style="display:none;"></div>
-
-      <!-- AUDITORÍA: quién cargó / editó / borró -->
-      <div class="aud-panel" id="aud-panel-auditoria">
-        <div class="aud-filtros">
-          <label>Desde<input type="date" id="aud-desde"></label>
-          <label>Hasta<input type="date" id="aud-hasta"></label>
-          <label>Usuario<input type="text" id="aud-usuario" placeholder="Nombre…" onkeydown="if(event.key==='Enter')audCargarAuditoria()"></label>
-          <label>Sección<select id="aud-tabla"></select></label>
-          <label>Acción<select id="aud-accion"><option value="">Todas</option><option value="alta">Altas (cargó)</option><option value="modificacion">Ediciones</option><option value="baja">Bajas (borró)</option></select></label>
-          <button class="aud-btn" onclick="audCargarAuditoria()">Buscar</button>
-          <button class="aud-btn sec" onclick="audExportar('auditoria')">Exportar a Excel</button>
-        </div>
-        <div class="aud-info" id="aud-info-auditoria"></div>
-        <div class="aud-scroll" id="aud-lista-auditoria"></div>
-      </div>
-
-      <!-- ACCESOS: quién ingresa, cuándo, desde qué IP -->
-      <div class="aud-panel" id="aud-panel-accesos" style="display:none;">
-        <div class="aud-filtros">
-          <label>Desde<input type="date" id="acc-desde"></label>
-          <label>Hasta<input type="date" id="acc-hasta"></label>
-          <label>Usuario<input type="text" id="acc-usuario" placeholder="Nombre…" onkeydown="if(event.key==='Enter')audCargarAccesos()"></label>
-          <label>Evento<select id="acc-evento"><option value="">Todos</option><option value="login">Ingreso con clave</option><option value="ingreso">Retomó sesión</option><option value="logout">Salida</option><option value="login_fallido">Intento fallido</option></select></label>
-          <button class="aud-btn" onclick="audCargarAccesos()">Buscar</button>
-          <button class="aud-btn sec" onclick="audExportar('accesos')">Exportar a Excel</button>
-        </div>
-        <div class="aud-info" id="aud-info-accesos"></div>
-        <div class="aud-scroll" id="aud-lista-accesos"></div>
-      </div>
-
-      <!-- ESTADÍSTICAS: uso del portal -->
-      <div class="aud-panel" id="aud-panel-estadisticas" style="display:none;">
-        <div class="aud-filtros">
-          <label>Período<select id="est-rango" onchange="audPresetRango()"><option value="7">Últimos 7 días</option><option value="30">Últimos 30 días</option><option value="90">Últimos 90 días</option><option value="365">Último año</option><option value="custom">Personalizado</option></select></label>
-          <label>Desde<input type="date" id="est-desde" onchange="document.getElementById('est-rango').value='custom'"></label>
-          <label>Hasta<input type="date" id="est-hasta" onchange="document.getElementById('est-rango').value='custom'"></label>
-          <button class="aud-btn" onclick="audCargarEstadisticas()">Actualizar</button>
-          <button class="aud-btn sec" onclick="audExportar('usuarios')">Exportar usuarios</button>
-          <button class="aud-btn sec" onclick="audExportar('dias')">Exportar por día</button>
-        </div>
-        <div class="aud-scroll" id="aud-est-contenido"></div>
-      </div>
+    <div class="modal-body" style="padding:0;">
+      <div id="actividad-lista" style="padding:.5rem 0;max-height:420px;overflow-y:auto;"></div>
     </div>
     <div class="modal-footer">
       <button class="btn-accion sec" onclick="cerrarModal('modal-actividad')">Cerrar</button>
@@ -4049,9 +3950,7 @@ async function doLogin() {
   reiniciarVigilanciaInactividad();
   cargarPdfInstitucional();
   initMarcoNormativo();
-  try { sessionStorage.setItem('vocalia_ingreso_log', '1'); } catch(e) {}
   await logAct('login', 'acceso', `Ingresó al portal`);
-  registrarVisitaSeccion('inicio');
   await iniciarBanner();
   cargarTodosLosDatos();
   suscribirMensajesRealtime();
@@ -4082,14 +3981,6 @@ document.addEventListener('DOMContentLoaded', () => {
       reiniciarVigilanciaInactividad();
       cargarPdfInstitucional();
   initMarcoNormativo();
-      // Retomar una sesión abierta también es un ingreso (una vez por pestaña, no en cada F5)
-      try {
-        if(!sessionStorage.getItem('vocalia_ingreso_log')) {
-          sessionStorage.setItem('vocalia_ingreso_log', '1');
-          logAct('ingreso', 'acceso', 'Retomó la sesión');
-          registrarVisitaSeccion('inicio');
-        }
-      } catch(e) {}
       await cargarTodosLosDatos();
       suscribirMensajesRealtime();
       iniciarPollingActividad();
@@ -4685,9 +4576,7 @@ async function guardarPerfil() {
 // ══ ACTIVIDAD GLOBAL MEJORADA ══════════════════════════════════════════════
 async function abrirModalActividad() {
   abrirModal('modal-actividad');
-  if(SUPABASE_LISTO && esAdmin()) { auditPanelInit(); return; }
   const lista = document.getElementById('actividad-lista');
-  lista.style.display = 'block';
   lista.innerHTML = '<div style="padding:1.5rem;text-align:center;color:var(--muted);font-size:.8rem;">Cargando…</div>';
 
   if(!SUPABASE_LISTO || !esAdmin()) {
@@ -5001,7 +4890,6 @@ async function cerrarSesion(motivo) {
   // Detener polling de actividad
   if(_intervalActividad) { clearInterval(_intervalActividad); _intervalActividad = null; }
   try { await logAct('logout', 'acceso', motivo || 'Cerró sesión'); } catch(e) {}
-  try { sessionStorage.removeItem('vocalia_ingreso_log'); } catch(e) {}
   await sb.auth.signOut(esInvitado() ? { scope: 'local' } : undefined);
   document.getElementById('portal-wrap').style.display = 'none';
   document.getElementById('login-overlay').classList.remove('hidden');
@@ -6185,7 +6073,6 @@ function switchTab(tab) {
   document.getElementById('tab-'+tab).classList.add('active');
   if(tab === 'inicio' && typeof renderWidgetsInicio === 'function') renderWidgetsInicio();
   if(tab === 'herramientas' && typeof herrAjustarVerMas === 'function') setTimeout(herrAjustarVerMas, 50);
-  if(typeof registrarVisitaSeccion === 'function') registrarVisitaSeccion(tab);
 }
 
 
@@ -9361,334 +9248,6 @@ async function guardarVisDoc(){
     }, 700);
   });
 })();
-
-// ══ VISITAS POR SECCIÓN (contador anónimo) ═════════════════════════════════
-// Cuenta cuántas veces se abre cada solapa por día. NO guarda quién: sirve para saber
-// si el portal se usa y qué secciones, sin armar un historial de lectura por persona.
-function registrarVisitaSeccion(seccion) {
-  if(!SUPABASE_LISTO || !usuarioActual || esInvitado()) return;
-  try { sb.rpc('registrar_visita_seccion', { p_seccion: seccion }).then(function(){}, function(){}); } catch(e) {}
-}
-
-// ══ PANEL DE AUDITORÍA, ACCESOS Y ESTADÍSTICAS (solo admin) ══════════════════
-// Datos que lee (los generan los scripts auditoria-supabase.sql y estadisticas-uso-supabase.sql):
-//   · public.auditoria      → quién cargó / editó / borró, cuándo, IP     (triggers en la base)
-//   · public.actividad_log  → ingresos / salidas con IP                   (logAct + sello del servidor)
-//   · estadisticas_uso()    → métricas de uso agregadas
-const AUD_TZ = 'America/Argentina/Buenos_Aires';
-const AUD_TABLAS = ['avisos','mensajes','respuestas','eventos','novedades','normativa','papeles','capacitaciones',
-  'material_capacitaciones','herramientas','documentos','sede_docs','sede_actividad','delegacion_docs',
-  'delegacion_actividad','jornada_config','jornada_programa','jornada_comisiones','jornada_adjuntos','perfiles_vocalia'];
-const AUD_SECCIONES = { inicio:'Inicio', mensajes:'Mensajes', novedades:'Novedades', capacitaciones:'Capacitaciones',
-  cronograma:'Cronograma', delegaciones:'Delegaciones', documentos:'Documentos', herramientas:'Herramientas', vocalia:'Vocalía' };
-const AUD_EVENTOS = { login:'Ingreso con clave', ingreso:'Retomó sesión', logout:'Salida', login_fallido:'Intento fallido' };
-let _audFilas = { auditoria: [], accesos: [], usuarios: [], dias: [] };
-let _audIniciado = false;
-
-function audHoyAR(offsetDias) {
-  return new Date(Date.now() - (offsetDias || 0) * 86400000).toLocaleDateString('en-CA', { timeZone: AUD_TZ });
-}
-function audFmtFecha(iso) {
-  if(!iso) return '';
-  try {
-    return new Date(iso).toLocaleString('es-AR', { timeZone: AUD_TZ, day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit' });
-  } catch(e) { return String(iso); }
-}
-function audVal(id) { var el = document.getElementById(id); return el ? String(el.value || '').trim() : ''; }
-function audRango(idDesde, idHasta) {
-  var d = audVal(idDesde), h = audVal(idHasta);
-  // Argentina no tiene horario de verano: el offset es siempre -03:00
-  return { desde: d ? d + 'T00:00:00-03:00' : null, hasta: h ? h + 'T23:59:59.999-03:00' : null };
-}
-function audNavegador(ua) {
-  if(!ua) return '';
-  var so = /Windows/.test(ua) ? 'Windows' : /Android/.test(ua) ? 'Android' : /iPhone|iPad/.test(ua) ? 'iOS' : /Mac OS X/.test(ua) ? 'macOS' : /Linux/.test(ua) ? 'Linux' : '';
-  var nav = /Edg\//.test(ua) ? 'Edge' : /OPR\//.test(ua) ? 'Opera' : /Firefox\//.test(ua) ? 'Firefox' : /Chrome\//.test(ua) ? 'Chrome' : /Safari\//.test(ua) ? 'Safari' : '';
-  return [nav, so].filter(Boolean).join(' · ') || String(ua).slice(0, 30);
-}
-function audTrunc(v, n) {
-  var s = (v === null || v === undefined || v === '') ? '—' : (typeof v === 'object' ? JSON.stringify(v) : String(v));
-  return s.length > n ? s.slice(0, n) + '…' : s;
-}
-function audErrorHtml(error, script) {
-  var msg = (error && error.message) ? error.message : 'Error desconocido';
-  var falta = /does not exist|schema cache|Could not find|42P01|PGRST20[2-5]/i.test(msg + ' ' + (error && error.code || ''));
-  return '<div class="aud-error">' + (falta
-    ? 'Todavía falta crear esta parte en la base. Ejecutá <b>' + esc(script) + '</b> en el SQL Editor de Supabase.<br><span style="opacity:.8">(' + esc(msg) + ')</span>'
-    : 'No se pudo cargar: ' + esc(msg)) + '</div>';
-}
-
-function auditPanelInit() {
-  if(!_audIniciado) {
-    document.getElementById('aud-tabla').innerHTML = '<option value="">Todas</option>' +
-      AUD_TABLAS.map(function(t){ return '<option value="' + t + '">' + t.replace(/_/g, ' ') + '</option>'; }).join('');
-    audTipInit();
-    _audIniciado = true;
-  }
-  ['aud', 'acc'].forEach(function(p){
-    document.getElementById(p + '-desde').value = audHoyAR(29);
-    document.getElementById(p + '-hasta').value = audHoyAR(0);
-  });
-  document.getElementById('est-rango').value = '30';
-  audPresetRango(true);
-  audCambiarTab('auditoria');
-}
-
-function audCambiarTab(tab) {
-  document.querySelectorAll('#modal-actividad .aud-tab').forEach(function(b){ b.classList.toggle('active', b.dataset.tab === tab); });
-  document.querySelectorAll('#modal-actividad .aud-panel').forEach(function(p){ p.style.display = (p.id === 'aud-panel-' + tab) ? 'block' : 'none'; });
-  if(tab === 'auditoria') audCargarAuditoria();
-  else if(tab === 'accesos') audCargarAccesos();
-  else audCargarEstadisticas();
-}
-
-// ── AUDITORÍA ───────────────────────────────────────────────────────────────
-function audChipAccion(accion) {
-  var m = { alta:['Alta','alta'], modificacion:['Edición','modificacion'], baja:['Baja','baja'] }[accion] || [accion || '—', 'neutro'];
-  return '<span class="aud-chip ' + m[1] + '">' + esc(m[0]) + '</span>';
-}
-function audFmtCambios(a) {
-  var c = a.cambios || {}, filas = [];
-  if(a.accion === 'modificacion') {
-    Object.keys(c).forEach(function(k){
-      var par = c[k] || {};
-      filas.push('<div class="aud-cmb"><b>' + esc(k) + '</b>: <span class="aud-antes">' + esc(audTrunc(par.antes, 160)) +
-                 '</span> → <span class="aud-desp">' + esc(audTrunc(par.despues, 160)) + '</span></div>');
-    });
-  } else {
-    Object.keys(c).filter(function(k){ return c[k] !== null && c[k] !== ''; }).forEach(function(k){
-      filas.push('<div class="aud-cmb"><b>' + esc(k) + '</b>: ' + esc(audTrunc(c[k], 160)) + '</div>');
-    });
-  }
-  return (a.accion === 'baja' ? '<div class="aud-cap">Contenido eliminado</div>' : '') +
-    (filas.join('') || '<div class="aud-cmb">Sin detalle</div>') +
-    '<div class="aud-meta">Registro: ' + esc(a.registro_id || '—') + (a.usuario_email ? ' · ' + esc(a.usuario_email) : '') +
-    (a.user_agent ? ' · ' + esc(audNavegador(a.user_agent)) : '') + '</div>';
-}
-function audToggle(i) {
-  var tr = document.getElementById('aud-det-' + i);
-  if(tr) tr.style.display = (tr.style.display === 'none') ? 'table-row' : 'none';
-}
-
-async function audCargarAuditoria() {
-  var box = document.getElementById('aud-lista-auditoria'), info = document.getElementById('aud-info-auditoria');
-  box.innerHTML = '<div class="aud-vacio">Cargando…</div>'; info.textContent = '';
-  var r = audRango('aud-desde', 'aud-hasta');
-  var q = sb.from('auditoria').select('*').order('created_at', { ascending: false }).limit(500);
-  if(r.desde) q = q.gte('created_at', r.desde);
-  if(r.hasta) q = q.lte('created_at', r.hasta);
-  var u = audVal('aud-usuario'); if(u) q = q.ilike('usuario_nombre', '%' + u + '%');
-  var t = audVal('aud-tabla');   if(t) q = q.eq('tabla', t);
-  var ac = audVal('aud-accion'); if(ac) q = q.eq('accion', ac);
-  var res = await q;
-  if(res.error) { _audFilas.auditoria = []; box.innerHTML = audErrorHtml(res.error, 'auditoria-supabase.sql'); return; }
-  var data = res.data || [];
-  _audFilas.auditoria = data;
-  if(!data.length) { box.innerHTML = '<div class="aud-vacio">No hay registros con esos filtros.</div>'; return; }
-  info.textContent = data.length + ' registro' + (data.length === 1 ? '' : 's') + (data.length >= 500 ? ' (se muestran los 500 más recientes; acotá las fechas para ver más)' : '') + ' · horario de Argentina';
-  box.innerHTML = '<table class="aud-tabla"><thead><tr><th>Fecha</th><th>Usuario</th><th>Acción</th><th>Sección</th><th>Detalle</th><th>IP</th><th></th></tr></thead><tbody>' +
-    data.map(function(a, i){
-      return '<tr><td class="aud-nowrap">' + esc(audFmtFecha(a.created_at)) + '</td>' +
-        '<td>' + esc(a.usuario_nombre || 'Sistema') + (a.rol ? '<div class="aud-sub">' + esc(String(a.rol).toUpperCase()) + '</div>' : '') + '</td>' +
-        '<td>' + audChipAccion(a.accion) + '</td>' +
-        '<td>' + esc(String(a.tabla || '').replace(/_/g, ' ')) + '</td>' +
-        '<td>' + esc(a.resumen || '—') + '</td>' +
-        '<td class="aud-nowrap">' + esc(a.ip || '—') + '</td>' +
-        '<td><button class="aud-ver" onclick="audToggle(' + i + ')">ver</button></td></tr>' +
-        '<tr class="aud-det" id="aud-det-' + i + '" style="display:none"><td colspan="7">' + audFmtCambios(a) + '</td></tr>';
-    }).join('') + '</tbody></table>';
-}
-
-// ── ACCESOS ─────────────────────────────────────────────────────────────────
-async function audCargarAccesos() {
-  var box = document.getElementById('aud-lista-accesos'), info = document.getElementById('aud-info-accesos');
-  box.innerHTML = '<div class="aud-vacio">Cargando…</div>'; info.textContent = '';
-  var r = audRango('acc-desde', 'acc-hasta');
-  var q = sb.from('actividad_log').select('*').order('created_at', { ascending: false }).limit(500);
-  var ev = audVal('acc-evento');
-  q = ev ? q.eq('accion', ev) : q.in('accion', ['login', 'ingreso', 'logout', 'login_fallido']);
-  if(r.desde) q = q.gte('created_at', r.desde);
-  if(r.hasta) q = q.lte('created_at', r.hasta);
-  var u = audVal('acc-usuario'); if(u) q = q.ilike('usuario_nombre', '%' + u + '%');
-  var res = await q;
-  if(res.error) { _audFilas.accesos = []; box.innerHTML = audErrorHtml(res.error, 'auditoria-supabase.sql'); return; }
-  var data = res.data || [];
-  _audFilas.accesos = data;
-  if(!data.length) { box.innerHTML = '<div class="aud-vacio">No hay accesos con esos filtros.</div>'; return; }
-  info.textContent = data.length + ' evento' + (data.length === 1 ? '' : 's') + (data.length >= 500 ? ' (se muestran los 500 más recientes)' : '') + ' · la IP y el navegador se registran desde el alta del script de auditoría';
-  box.innerHTML = '<table class="aud-tabla"><thead><tr><th>Fecha</th><th>Usuario</th><th>Evento</th><th>Detalle</th><th>IP</th><th>Navegador</th></tr></thead><tbody>' +
-    data.map(function(a){
-      return '<tr><td class="aud-nowrap">' + esc(audFmtFecha(a.created_at)) + '</td>' +
-        '<td>' + esc(a.usuario_nombre || '—') + (a.rol ? '<div class="aud-sub">' + esc(String(a.rol).toUpperCase()) + '</div>' : '') + '</td>' +
-        '<td><span class="aud-chip ' + (a.accion === 'login_fallido' ? 'baja' : 'neutro') + '">' + esc(AUD_EVENTOS[a.accion] || a.accion) + '</span></td>' +
-        '<td>' + esc(a.detalle || '') + '</td>' +
-        '<td class="aud-nowrap">' + esc(a.ip || '—') + '</td>' +
-        '<td>' + esc(audNavegador(a.user_agent)) + '</td></tr>';
-    }).join('') + '</tbody></table>';
-}
-
-// ── ESTADÍSTICAS ────────────────────────────────────────────────────────────
-function audPresetRango(silencioso) {
-  var v = audVal('est-rango');
-  if(v && v !== 'custom') {
-    document.getElementById('est-desde').value = audHoyAR(parseInt(v, 10) - 1);
-    document.getElementById('est-hasta').value = audHoyAR(0);
-    if(silencioso !== true) audCargarEstadisticas();
-  }
-}
-function audDias(desde, hasta) {
-  var out = [], d = new Date(desde + 'T12:00:00Z'), f = new Date(hasta + 'T12:00:00Z');
-  while(d <= f && out.length < 400) { out.push(d.toISOString().slice(0, 10)); d = new Date(d.getTime() + 86400000); }
-  return out;
-}
-// Barras verticales: items = [{ label, value, tip }]
-function audBarras(items, nota) {
-  var max = Math.max.apply(null, items.map(function(i){ return i.value; }).concat([1]));
-  var pocos = items.length <= 8;
-  var cada = pocos ? 1 : (Math.ceil(items.length / (window.innerWidth < 640 ? 6 : 12)) || 1);
-  var cols = items.map(function(i){
-    var h = i.value > 0 ? Math.max(3, Math.round(i.value / max * 100)) : 0;
-    return '<div class="aud-col" tabindex="0" data-tip="' + esc(i.tip) + '"><span class="aud-bar" style="height:' + h + '%"></span></div>';
-  }).join('');
-  var labels = items.map(function(i, n){ return '<span>' + (n % cada === 0 ? esc(i.label) : '') + '</span>'; }).join('');
-  return '<div class="aud-chart' + (pocos ? ' aud-pocos' : '') + '"><div class="aud-ymax">' + max + '</div><div class="aud-plot">' + cols + '</div><div class="aud-xl">' + labels + '</div></div>' +
-         (nota ? '<div class="aud-nota">' + nota + '</div>' : '');
-}
-
-async function audCargarEstadisticas() {
-  var box = document.getElementById('aud-est-contenido');
-  box.innerHTML = '<div class="aud-vacio">Cargando…</div>';
-  var res = await sb.rpc('estadisticas_uso', { p_desde: audVal('est-desde') || null, p_hasta: audVal('est-hasta') || null });
-  if(res.error) { box.innerHTML = audErrorHtml(res.error, 'estadisticas-uso-supabase.sql'); return; }
-  var e = res.data || {};
-  var porDia = {}; (e.por_dia || []).forEach(function(x){ porDia[x.dia] = x; });
-  var dias = audDias(e.desde, e.hasta);
-  _audFilas.dias = dias.map(function(d){ return { dia: d, unicos: porDia[d] ? porDia[d].unicos : 0, ingresos: porDia[d] ? porDia[d].ingresos : 0 }; });
-  _audFilas.usuarios = e.usuarios || [];
-
-  var pct = e.cuentas_activas ? Math.round((e.unicos_periodo / e.cuentas_activas) * 100) : 0;
-  var h = '<div class="aud-est"><div class="aud-kpis">' +
-    '<div class="aud-kpi"><b>' + (e.unicos_periodo || 0) + '</b><span>usuarios distintos que entraron en el período (' + pct + '% de las cuentas activas)</span></div>' +
-    '<div class="aud-kpi"><b>' + (e.unicos_hoy || 0) + '</b><span>usuarios que entraron hoy</span></div>' +
-    '<div class="aud-kpi"><b>' + (e.ingresos_periodo || 0) + '</b><span>ingresos en el período (una persona puede entrar varias veces)</span></div>' +
-    '<div class="aud-kpi"><b>' + (e.cuentas_activas || 0) + '</b><span>cuentas activas (sin invitados)</span></div>' +
-    '<div class="aud-kpi"><b>' + (e.nunca_ingresaron || 0) + '</b><span>cuentas activas que nunca ingresaron</span></div></div>';
-
-  h += '<div class="aud-h">Usuarios distintos por día</div>';
-  if(dias.length <= 120) {
-    h += audBarras(_audFilas.dias.map(function(d){
-      var f = new Date(d.dia + 'T12:00:00Z');
-      var sem = f.toLocaleDateString('es-AR', { weekday: 'short', timeZone: 'UTC' });
-      return { label: d.dia.slice(8, 10) + '/' + d.dia.slice(5, 7), value: d.unicos,
-               tip: sem + ' ' + d.dia.slice(8, 10) + '/' + d.dia.slice(5, 7) + ': ' + d.unicos + ' usuario' + (d.unicos === 1 ? '' : 's') + ' · ' + d.ingresos + ' ingreso' + (d.ingresos === 1 ? '' : 's') };
-    }), 'Cada persona se cuenta una vez por día.');
-  } else {
-    h += '<div class="aud-nota">El rango es largo para verlo día por día; mirá el gráfico mensual o acotá las fechas.</div>';
-  }
-
-  h += '<div class="aud-h">Usuarios distintos por mes</div>';
-  if((e.por_mes || []).length) {
-    h += audBarras(e.por_mes.map(function(m){
-      return { label: m.mes.slice(5) + '/' + m.mes.slice(2, 4), value: m.unicos, tip: m.mes.slice(5) + '/' + m.mes.slice(0, 4) + ': ' + m.unicos + ' usuario' + (m.unicos === 1 ? '' : 's') + ' · ' + m.ingresos + ' ingresos' };
-    }), 'Los meses de los extremos pueden estar incompletos según el rango elegido.');
-  } else { h += '<div class="aud-nota">Sin ingresos en el período.</div>'; }
-
-  h += '<div class="aud-h">A qué hora se ingresa</div>';
-  var porHora = {}; (e.por_hora || []).forEach(function(x){ porHora[x.hora] = x.ingresos; });
-  var horas = []; for(var i = 0; i < 24; i++) horas.push({ label: String(i), value: porHora[i] || 0, tip: i + ':00 a ' + i + ':59 hs: ' + (porHora[i] || 0) + ' ingresos' });
-  h += audBarras(horas, 'Cantidad de ingresos por hora del día (horario de Argentina).');
-
-  h += '<div class="aud-h">Secciones más visitadas</div>';
-  if((e.secciones || []).length) {
-    var maxS = Math.max.apply(null, e.secciones.map(function(s){ return s.visitas; }).concat([1]));
-    h += e.secciones.map(function(s){
-      return '<div class="aud-hrow"><span>' + esc(AUD_SECCIONES[s.seccion] || s.seccion) + '</span><span class="aud-htrack"><span class="aud-hbar" style="width:' + Math.round(s.visitas / maxS * 100) + '%"></span></span><span class="aud-hval">' + s.visitas + '</span></div>';
-    }).join('') + '<div class="aud-nota">Veces que se abrió cada solapa. Es un contador anónimo: no guarda quién la abrió.</div>';
-  } else { h += '<div class="aud-nota">Todavía no hay visitas registradas en el período (el contador empieza a sumar desde que se instala).</div>'; }
-
-  h += '<div class="aud-h">Uso por usuario</div><div class="aud-nota">Ordenado de menos a más ingresos en el período: arriba quedan los que no están usando el portal.</div>';
-  h += '<table class="aud-tabla"><thead><tr><th>Usuario</th><th>Cargo</th><th>Rol</th><th style="text-align:right">Ingresos</th><th>Último acceso</th></tr></thead><tbody>' +
-    (e.usuarios || []).map(function(u){
-      var sin = (u.ingresos || 0) === 0;
-      return '<tr><td>' + esc(u.nombre || 'Sin nombre') + (u.activo ? '' : ' <span class="aud-sub">(desactivada)</span>') + '</td>' +
-        '<td>' + esc(u.cargo || '') + '</td><td>' + esc(String(u.rol || '').toUpperCase()) + '</td>' +
-        '<td class="num">' + (sin ? '<span class="aud-sin">Sin ingresos</span>' : u.ingresos) + '</td>' +
-        '<td class="aud-nowrap">' + (u.ultimo_acceso ? esc(audFmtFecha(u.ultimo_acceso)) : 'Nunca') + '</td></tr>';
-    }).join('') + '</tbody></table></div>';
-  box.innerHTML = h;
-}
-
-// ── EXPORTAR A EXCEL (CSV con ; y BOM, abre directo en Excel) ───────────────
-function audCsv(filas, columnas, nombre) {
-  var celda = function(v) {
-    var s = (v === null || v === undefined) ? '' : String(v);
-    if(/^[=+\-@\t\r]/.test(s)) s = "'" + s;       // evita que Excel interprete texto como fórmula
-    return '"' + s.replace(/"/g, '""') + '"';
-  };
-  var lineas = [columnas.map(function(c){ return celda(c.t); }).join(';')]
-    .concat(filas.map(function(f){ return columnas.map(function(c){ return celda(c.f(f)); }).join(';'); }));
-  var blob = new Blob(['﻿' + lineas.join('\r\n')], { type: 'text/csv;charset=utf-8' });
-  var url = URL.createObjectURL(blob), a = document.createElement('a');
-  a.href = url; a.download = nombre; document.body.appendChild(a); a.click(); a.remove();
-  setTimeout(function(){ URL.revokeObjectURL(url); }, 1500);
-}
-function audExportar(que) {
-  var hoy = audHoyAR(0);
-  if(!_audFilas[que] || !_audFilas[que].length) { alert('No hay datos para exportar con los filtros actuales.'); return; }
-  if(que === 'auditoria') {
-    audCsv(_audFilas.auditoria, [
-      { t:'Fecha', f:function(a){ return audFmtFecha(a.created_at); } }, { t:'Usuario', f:function(a){ return a.usuario_nombre || 'Sistema'; } },
-      { t:'Email', f:function(a){ return a.usuario_email; } }, { t:'Rol', f:function(a){ return a.rol; } },
-      { t:'Acción', f:function(a){ return a.accion; } }, { t:'Sección', f:function(a){ return a.tabla; } },
-      { t:'Registro', f:function(a){ return a.registro_id; } }, { t:'Detalle', f:function(a){ return a.resumen; } },
-      { t:'IP', f:function(a){ return a.ip; } }, { t:'Navegador', f:function(a){ return audNavegador(a.user_agent); } },
-      { t:'Cambios', f:function(a){ return a.cambios ? JSON.stringify(a.cambios) : ''; } }
-    ], 'auditoria_' + hoy + '.csv');
-  } else if(que === 'accesos') {
-    audCsv(_audFilas.accesos, [
-      { t:'Fecha', f:function(a){ return audFmtFecha(a.created_at); } }, { t:'Usuario', f:function(a){ return a.usuario_nombre; } },
-      { t:'Rol', f:function(a){ return a.rol; } }, { t:'Evento', f:function(a){ return AUD_EVENTOS[a.accion] || a.accion; } },
-      { t:'Detalle', f:function(a){ return a.detalle; } }, { t:'IP', f:function(a){ return a.ip; } },
-      { t:'Navegador', f:function(a){ return audNavegador(a.user_agent); } }
-    ], 'accesos_' + hoy + '.csv');
-  } else if(que === 'usuarios') {
-    audCsv(_audFilas.usuarios, [
-      { t:'Usuario', f:function(u){ return u.nombre; } }, { t:'Cargo', f:function(u){ return u.cargo; } },
-      { t:'Rol', f:function(u){ return u.rol; } }, { t:'Cuenta activa', f:function(u){ return u.activo ? 'Sí' : 'No'; } },
-      { t:'Ingresos en el período', f:function(u){ return u.ingresos; } },
-      { t:'Último acceso', f:function(u){ return u.ultimo_acceso ? audFmtFecha(u.ultimo_acceso) : 'Nunca'; } }
-    ], 'uso_por_usuario_' + hoy + '.csv');
-  } else if(que === 'dias') {
-    audCsv(_audFilas.dias, [
-      { t:'Día', f:function(d){ return d.dia; } }, { t:'Usuarios distintos', f:function(d){ return d.unicos; } },
-      { t:'Ingresos', f:function(d){ return d.ingresos; } }
-    ], 'ingresos_por_dia_' + hoy + '.csv');
-  }
-  logAct('descargar', 'auditoria', 'Exportó ' + que + ' (' + _audFilas[que].length + ' filas)');
-}
-
-// ── Tooltip de los gráficos (hover y foco de teclado) ──────────────────────
-function audTipInit() {
-  if(document.getElementById('aud-tip')) return;
-  var t = document.createElement('div');
-  t.id = 'aud-tip'; t.className = 'aud-tip'; t.style.display = 'none';
-  document.body.appendChild(t);
-  var mostrar = function(el) {
-    t.textContent = el.getAttribute('data-tip'); t.style.display = 'block';
-    var r = el.getBoundingClientRect(), w = t.offsetWidth;
-    t.style.left = Math.max(6, Math.min(r.left + r.width / 2 - w / 2, window.innerWidth - w - 6)) + 'px';
-    t.style.top = Math.max(6, r.top - t.offsetHeight - 8) + 'px';
-  };
-  var evalua = function(e) {
-    var el = e.target && e.target.closest ? e.target.closest('#modal-actividad [data-tip]') : null;
-    if(el) mostrar(el); else t.style.display = 'none';
-  };
-  document.addEventListener('mouseover', evalua);
-  document.addEventListener('focusin', evalua);
-  document.addEventListener('focusout', function(){ t.style.display = 'none'; });
-  document.addEventListener('scroll', function(){ t.style.display = 'none'; }, true);
-}
-
 </script>
 </body>
 </html>
