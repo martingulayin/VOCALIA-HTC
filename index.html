@@ -629,6 +629,21 @@ main{flex:1;}
 .tag-presencial{background:#D1FAE5;color:#065F46;}
 .tag-virtual{background:#DBEAFE;color:#1E40AF;}
 .tag-area{background:var(--cream);color:var(--navy);border:1px solid var(--border);}
+.cap-info{min-width:0;}
+.cap-anio{font-size:.57rem;font-weight:600;letter-spacing:.08em;color:#4A6A8A;margin-top:.1rem;}
+.cap-realizada .cap-fecha-box{background:#3B4B5F;min-width:58px;}
+.cap-realizada .cap-mes,.cap-realizada .cap-anio{color:#B7C7D9;}
+@media(max-width:600px){
+  .cap-mat .mat-item{flex-wrap:wrap;row-gap:.35rem;}
+  .cap-mat .mat-item-info{flex:1 1 calc(100% - 2.2rem);}
+  .cap-mat .mat-item-titulo{white-space:normal;}
+  .cap-mat-head{flex-wrap:wrap;}
+}
+.cap-mat{margin-top:.8rem;border:1px solid var(--border);border-radius:6px;overflow:hidden;}
+.cap-mat-head{display:flex;align-items:center;justify-content:space-between;gap:.6rem;padding:.4rem .8rem;background:var(--cream);border-bottom:1px solid var(--border);}
+.cap-mat-head span{font-size:.62rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);}
+.cap-mat-vacio{padding:.7rem .9rem;font-size:.75rem;color:var(--muted);font-style:italic;background:var(--white);}
+.cap-mat .mat-item:last-child{border-bottom:none;}
 
 /* ══ NOVEDADES ══ */
 .nov-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:.9rem;}
@@ -2220,10 +2235,10 @@ body.modo-invitado #banner-invitado{display:flex;}
     <!-- Subtabs internos -->
     <div class="cap-subtabs">
       <button class="cap-subtab active" id="csubtab-proximas" onclick="switchCapTab('proximas')">📅 Próximas capacitaciones</button>
-      <button class="cap-subtab" id="csubtab-material" onclick="switchCapTab('material')">📚 Material de capacitaciones</button>
+      <button class="cap-subtab" id="csubtab-realizadas" onclick="switchCapTab('realizadas')">🎓 Capacitaciones realizadas</button>
     </div>
 
-    <!-- ── Próximas ── -->
+    <!-- ── Próximas (informativo) ── -->
     <div id="cpanel-proximas">
       <div class="seccion-header" style="margin-top:1.2rem;">
         <div class="seccion-title">Próximas capacitaciones</div>
@@ -2235,23 +2250,13 @@ body.modo-invitado #banner-invitado{display:flex;}
       <div class="cap-list" id="cap-list"></div>
     </div>
 
-    <!-- ── Material ── -->
-    <div id="cpanel-material" style="display:none;">
+    <!-- ── Realizadas (con su material) ── -->
+    <div id="cpanel-realizadas" style="display:none;">
       <div class="seccion-header" style="margin-top:1.2rem;">
-        <div class="seccion-title">Material de capacitaciones</div>
-        <button class="btn-accion" onclick="poblarFiltroMat();abrirModal('modal-material')">+ Cargar material</button>
+        <div class="seccion-title">Capacitaciones realizadas</div>
+        <button class="btn-accion" onclick="abrirCapRealizada()">+ Agregar capacitación realizada</button>
       </div>
-
-      <!-- Filtro por capacitación -->
-      <div style="margin-bottom:1.2rem;display:flex;gap:.6rem;align-items:center;flex-wrap:wrap;">
-        <label style="font-size:.65rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);">Filtrar por capacitación</label>
-        <select id="mat-filtro" onchange="renderMaterial()" style="font-size:.8rem;padding:.38rem .7rem;border:1px solid var(--border);border-radius:5px;color:var(--text);background:#fff;outline:none;">
-          <option value="">Todas</option>
-        </select>
-      </div>
-
-      <!-- Grupos de material -->
-      <div id="mat-lista"></div>
+      <div class="cap-list" id="cap-list-realizadas"></div>
     </div>
 
   </div>
@@ -3697,7 +3702,9 @@ body.modo-invitado #banner-invitado{display:flex;}
     <div class="modal-body">
       <div class="form-field"><label>Título</label><input type="text" id="c-titulo" placeholder="Nombre del curso o jornada…"></div>
       <div class="form-grid">
-        <div class="form-field"><label>Fecha</label><input type="date" id="c-fecha"></div>
+        <div class="form-field"><label>Fecha</label><input type="date" id="c-fecha" oninput="capNotaPasada()" onchange="capNotaPasada()">
+          <div id="c-nota-pasada" style="display:none;font-size:.68rem;color:var(--muted);margin-top:.35rem;line-height:1.4;">Fecha pasada: se guarda como capacitación realizada y no se agrega al cronograma.</div>
+        </div>
         <div class="form-field"><label>Modalidad</label>
           <select id="c-modalidad"><option value="presencial">Presencial</option><option value="virtual">Virtual</option><option value="mixta">Mixta</option></select>
         </div>
@@ -5870,8 +5877,9 @@ guardarCapacitacion = async function() {
       }).select().single();
       if(data) {
         CAPS.unshift({ id:data.id, titulo, fecha, modalidad, desc, area, horaInicio, horaFin, lugar });
-        // Crear evento en cronograma automáticamente
-        const { data: ev } = await sb.from('eventos').insert({
+        // Crear evento en cronograma automáticamente (solo si la capacitación no es de fecha pasada)
+        const esPasada = fecha < capHoyISO();
+        const { data: ev } = esPasada ? { data: null } : await sb.from('eventos').insert({
           asunto: titulo,
           tipo: 'capacitacion',
           fecha: fecha,
@@ -5905,7 +5913,7 @@ guardarCapacitacion = async function() {
     else CAPS.unshift({ id: Date.now(), titulo, fecha, modalidad, desc, area });
   }
   setMsg('c-msg','✅ Guardada.','ok');
-  setTimeout(()=>{ cerrarModal('modal-capacitacion'); renderCaps(); limpiar(['c-titulo','c-fecha','c-desc','c-area','c-hora-inicio','c-hora-fin','c-lugar']); document.getElementById('c-edit-idx').value=''; document.querySelector('#modal-capacitacion .modal-title').textContent='Nueva capacitación'; setMsg('c-msg','',''); },1100);
+  setTimeout(()=>{ cerrarModal('modal-capacitacion'); renderCaps(); limpiar(['c-titulo','c-fecha','c-desc','c-area','c-hora-inicio','c-hora-fin','c-lugar']); document.getElementById('c-edit-idx').value=''; document.querySelector('#modal-capacitacion .modal-title').textContent='Nueva capacitación'; capNotaPasada(); setMsg('c-msg','',''); },1100);
 };
 
 eliminarCap = async function(idx) {
@@ -8033,26 +8041,44 @@ const TIPO_MAT_LABEL = {
 let MATERIAL = [];
 
 function switchCapTab(tab) {
-  ['proximas','material'].forEach(t => {
+  ['proximas','realizadas'].forEach(t => {
     document.getElementById('cpanel-'+t).style.display = t===tab ? 'block' : 'none';
     document.getElementById('csubtab-'+t).classList.toggle('active', t===tab);
   });
-  if(tab === 'material') { poblarFiltroMat(); renderMaterial(); }
+  renderCaps();
+}
+
+// Abre el alta de una capacitación que ya se dio (para cargarle su material)
+function abrirCapRealizada() {
+  document.getElementById('c-edit-idx').value = '';
+  document.querySelector('#modal-capacitacion .modal-title').textContent = 'Nueva capacitación realizada';
+  capNotaPasada();
+  abrirModal('modal-capacitacion');
+}
+// Abre la carga de material con la capacitación ya elegida
+function abrirMaterialDe(capId) {
+  poblarFiltroMat();
+  const ref = document.getElementById('mat-cap-ref');
+  if(ref) ref.value = String(capId);
+  abrirModal('modal-material');
+}
+function capHoyISO() {
+  const d = new Date();
+  return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+}
+function capNotaPasada() {
+  const f = document.getElementById('c-fecha')?.value;
+  const n = document.getElementById('c-nota-pasada');
+  if(n) n.style.display = (f && f < capHoyISO()) ? 'block' : 'none';
 }
 
 function poblarFiltroMat() {
-  // Filtro: todas las capacitaciones de CAPS
-  const sel = document.getElementById('mat-filtro');
-  const curr = sel.value;
-  sel.innerHTML = '<option value="">Todas</option>' +
-    CAPS.map(c => `<option value="${esc(c.id)}"${c.id===curr?' selected':''}>${esc(c.titulo)} — ${esc(formatFechaCorta(c.fecha))}</option>`).join('');
-
-  // Select del modal: poblar con CAPS
+  // Select del modal "Cargar material": todas las capacitaciones, la más reciente primero
   const ref = document.getElementById('mat-cap-ref');
-  if(ref) {
-    ref.innerHTML = '<option value="">— Seleccioná una capacitación —</option>' +
-      CAPS.map(c => `<option value="${esc(c.id)}">${esc(c.titulo)} — ${esc(formatFechaCorta(c.fecha))}</option>`).join('');
-  }
+  if(!ref) return;
+  const orden = [...CAPS].sort((a,b) => String(b.fecha).localeCompare(String(a.fecha)));
+  ref.innerHTML = '<option value="">— Seleccioná una capacitación —</option>' +
+    orden.map(c => `<option value="${esc(c.id)}">${esc(c.titulo)} — ${esc(formatFechaCorta(c.fecha))}</option>`).join('');
 }
 
 function formatFechaCorta(str) {
@@ -8060,42 +8086,8 @@ function formatFechaCorta(str) {
   return f.toLocaleDateString('es-AR',{month:'short',year:'numeric'}).replace('.',''). replace(/^\w/,c=>c.toUpperCase());
 }
 
-function renderMaterial() {
-  const filtro = document.getElementById('mat-filtro').value;
-  const datos  = filtro ? MATERIAL.filter(m => m.cap === filtro) : MATERIAL;
-  const cont   = document.getElementById('mat-lista');
-  if(!datos.length) { cont.innerHTML = '<div class="mat-empty">No hay material cargado aún.</div>'; return; }
-  // Agrupar por cap_id
-  const grupos = {};
-  datos.forEach(m => { if(!grupos[m.cap]) grupos[m.cap]=[]; grupos[m.cap].push(m); });
-  // Obtener nombre real de la capacitación
-  function getNombreCap(capId) {
-    const c = CAPS.find(x => x.id === capId);
-    return c ? `${esc(c.titulo)} — ${formatFechaCorta(c.fecha)}` : capId;
-  }
-  cont.innerHTML = Object.entries(grupos).map(([capId, items]) => `
-    <div class="mat-grupo">
-      <div class="mat-grupo-header">
-        <div class="mat-grupo-titulo">🎓 ${getNombreCap(capId)}</div>
-        <div class="mat-grupo-fecha">${items.length} archivo${items.length===1?'':'s'}</div>
-      </div>
-      <div class="mat-grupo-items">
-        ${items.map(m => `
-          <div class="mat-item">
-            <span class="mat-item-icon">${TIPO_MAT_ICON[m.tipo]||'📎'}</span>
-            <div class="mat-item-info">
-              <div class="mat-item-titulo">${esc(m.titulo)}</div>
-              ${m.desc?`<div class="mat-item-desc">${esc(m.desc)}</div>`:''}
-            </div>
-            <span class="mat-item-badge mat-badge-${m.tipo}">${TIPO_MAT_LABEL[m.tipo]||'Otro'}</span>
-            ${m.link?`<a href="${escUrl(m.link)}" target="_blank" class="mat-item-link">↗ Abrir</a>`:''}
-            <button class="mat-item-del" onclick="eliminarMaterial('${m.id}')" title="Eliminar">🗑</button>
-          </div>`).join('')}
-      </div>
-    </div>`).join('');
-}
-
-
+// El material se muestra dentro de cada capacitación (ver renderCaps)
+function renderMaterial() { renderCaps(); }
 
 // ══ ESTUDIOS A CARGO — VOCALÍA B ══════════════════════════════════════════
 const ESTUDIOS_B = [
@@ -8246,13 +8238,33 @@ function renderDelegaciones() {
 }
 
 // ══ RENDER CAPACITACIONES ══════════════════════════════════════════════════
-function renderCaps() {
-  document.getElementById('cap-list').innerHTML = CAPS.map((c,idx)=>{
-    const f = new Date(c.fecha+'T12:00:00');
-    const dia = f.toLocaleDateString('es-AR',{day:'2-digit'});
-    const mes = f.toLocaleDateString('es-AR',{month:'short'}).toUpperCase().replace('.','');
-    return `<div class="cap-card">
-      <div class="cap-fecha-box"><div class="cap-dia">${dia}</div><div class="cap-mes">${mes}</div></div>
+function capMaterialHTML(c, conBoton) {
+  const items = MATERIAL.filter(m => String(m.cap) === String(c.id));
+  if(!items.length && !conBoton) return '';
+  const cab = `<div class="cap-mat-head"><span>📚 Material del curso${items.length?' · '+items.length:''}</span>${
+    conBoton ? `<button class="btn-accion sec" style="padding:.22rem .6rem;font-size:.62rem;" onclick="abrirMaterialDe('${escJs(c.id)}')">+ Cargar material</button>` : ''}</div>`;
+  const cuerpo = items.length ? items.map(m => `
+      <div class="mat-item">
+        <span class="mat-item-icon">${TIPO_MAT_ICON[m.tipo]||'📎'}</span>
+        <div class="mat-item-info">
+          <div class="mat-item-titulo">${esc(m.titulo)}</div>
+          ${m.desc?`<div class="mat-item-desc">${esc(m.desc)}</div>`:''}
+        </div>
+        <span class="mat-item-badge mat-badge-${esc(m.tipo)}">${TIPO_MAT_LABEL[m.tipo]||'Otro'}</span>
+        ${m.link?`<a href="${escUrl(m.link)}" target="_blank" rel="noopener" class="mat-item-link">↗ Abrir</a>`:''}
+        <button class="mat-item-del" onclick="eliminarMaterial('${escJs(m.id)}')" title="Eliminar">🗑</button>
+      </div>`).join('') : '<div class="cap-mat-vacio">Todavía no hay material cargado para esta capacitación.</div>';
+  return `<div class="cap-mat">${cab}${cuerpo}</div>`;
+}
+
+function capCardHTML(c, idx, realizada) {
+  const f = new Date(c.fecha+'T12:00:00');
+  const dia = f.toLocaleDateString('es-AR',{day:'2-digit'});
+  const mes = f.toLocaleDateString('es-AR',{month:'short'}).toUpperCase().replace('.','');
+  const anio = f.getFullYear();
+  const btn = 'background:none;border:1px solid var(--border);border-radius:4px;padding:.2rem .55rem;font-size:.62rem;font-weight:600;color:var(--muted);cursor:pointer;letter-spacing:.04em;text-transform:uppercase;';
+  return `<div class="cap-card${realizada?' cap-realizada':''}">
+      <div class="cap-fecha-box"><div class="cap-dia">${dia}</div><div class="cap-mes">${mes}</div>${realizada?`<div class="cap-anio">${anio}</div>`:''}</div>
       <div class="cap-info">
         <div class="cap-titulo">${esc(c.titulo)}</div>
         <div class="cap-desc">${esc(c.desc||'')}</div>
@@ -8260,16 +8272,32 @@ function renderCaps() {
           <span class="cap-tag tag-${esc(c.modalidad||'presencial')}">${(c.modalidad||'presencial').charAt(0).toUpperCase()+(c.modalidad||'presencial').slice(1)}</span>
           ${c.area?`<span class="cap-tag tag-area">${esc(c.area)}</span>`:''}
         </div>
+        ${capMaterialHTML(c, realizada)}
         <div style="display:flex;gap:.5rem;margin-top:.6rem;">
-          <button onclick="editarCap(${idx})" style="background:none;border:1px solid var(--border);border-radius:4px;padding:.2rem .55rem;font-size:.62rem;font-weight:600;color:var(--muted);cursor:pointer;letter-spacing:.04em;text-transform:uppercase;" onmouseover="this.style.borderColor='var(--gold)';this.style.color='var(--gold)'" onmouseout="this.style.borderColor='var(--border)';this.style.color='var(--muted)'">✏️ Editar</button>
-          <button onclick="eliminarCap(${idx})" style="background:none;border:1px solid var(--border);border-radius:4px;padding:.2rem .55rem;font-size:.62rem;font-weight:600;color:var(--muted);cursor:pointer;letter-spacing:.04em;text-transform:uppercase;" onmouseover="this.style.borderColor='var(--red)';this.style.color='var(--red)'" onmouseout="this.style.borderColor='var(--border)';this.style.color='var(--muted)'">🗑 Eliminar</button>
+          <button onclick="editarCap(${idx})" style="${btn}" onmouseover="this.style.borderColor='var(--gold)';this.style.color='var(--gold)'" onmouseout="this.style.borderColor='var(--border)';this.style.color='var(--muted)'">✏️ Editar</button>
+          <button onclick="eliminarCap(${idx})" style="${btn}" onmouseover="this.style.borderColor='var(--red)';this.style.color='var(--red)'" onmouseout="this.style.borderColor='var(--border)';this.style.color='var(--muted)'">🗑 Eliminar</button>
         </div>
       </div>
     </div>`;
-  }).join('')||'<div class="lista-empty">No hay capacitaciones registradas.</div>';
 }
 
+function renderCaps() {
+  const hoy = capHoyISO();
+  const conIdx = CAPS.map((c, idx) => ({ c, idx }));
+  // Próximas: de hoy en adelante, la más cercana primero
+  const prox = conIdx.filter(x => String(x.c.fecha) >= hoy)
+    .sort((a, b) => String(a.c.fecha).localeCompare(String(b.c.fecha)));
+  // Realizadas: ya pasaron, la más reciente primero
+  const real = conIdx.filter(x => String(x.c.fecha) < hoy)
+    .sort((a, b) => String(b.c.fecha).localeCompare(String(a.c.fecha)));
 
+  const elP = document.getElementById('cap-list');
+  if(elP) elP.innerHTML = prox.map(x => capCardHTML(x.c, x.idx, false)).join('')
+    || '<div class="lista-empty">No hay capacitaciones próximas programadas.</div>';
+  const elR = document.getElementById('cap-list-realizadas');
+  if(elR) elR.innerHTML = real.map(x => capCardHTML(x.c, x.idx, true)).join('')
+    || '<div class="lista-empty">Todavía no hay capacitaciones realizadas cargadas.</div>';
+}
 
 function editarCap(idx) {
   const c = CAPS[idx];
