@@ -644,6 +644,16 @@ main{flex:1;}
 }
 #cpanel-jornada #modal-jornadas .modal-close,
 #cpanel-jornada #modal-jornadas .modal-footer{display:none;}
+/* Importación masiva de usuarios */
+.imp-tabla{width:100%;border-collapse:collapse;font-size:.74rem;}
+.imp-tabla th{position:sticky;top:0;background:var(--navy);color:#fff;text-align:left;font-size:.6rem;letter-spacing:.08em;text-transform:uppercase;padding:.45rem .6rem;white-space:nowrap;}
+.imp-tabla td{padding:.4rem .6rem;border-bottom:1px solid var(--border);vertical-align:top;color:var(--text);}
+.imp-tabla tr.imp-mal td{background:rgba(192,57,43,.06);}
+.imp-tabla .imp-ok{color:#1E6B52;font-weight:700;}
+.imp-tabla .imp-err{color:#C0392B;font-weight:600;}
+.imp-tabla .imp-pend{color:var(--muted);}
+.imp-tabla .imp-det{display:block;font-weight:400;font-size:.66rem;line-height:1.35;margin-top:.1rem;}
+@media(max-width:700px){.imp-tabla th:nth-child(4),.imp-tabla td:nth-child(4){display:none;}}
 .cap-info{min-width:0;}
 .cap-anio{font-size:.57rem;font-weight:600;letter-spacing:.08em;color:#4A6A8A;margin-top:.1rem;}
 .cap-realizada .cap-fecha-box{background:#3B4B5F;min-width:58px;}
@@ -2847,12 +2857,71 @@ body.modo-invitado #banner-invitado{display:flex;}
     <div class="modal-body" style="padding:0;">
       <div style="padding:.8rem 1.2rem;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:.8rem;flex-wrap:wrap;">
         <div style="font-size:.75rem;color:var(--muted);">Usuarios registrados en el portal</div>
-        <button class="btn-accion" onclick="abrirModalNuevoUsuario()" style="font-size:.72rem;padding:.4rem .9rem;">+ Nuevo usuario</button>
+        <div style="display:flex;gap:.5rem;flex-wrap:wrap;">
+          <button class="btn-accion sec" onclick="abrirImportarUsuarios()" style="font-size:.72rem;padding:.4rem .9rem;">📥 Importar desde Excel</button>
+          <button class="btn-accion" onclick="abrirModalNuevoUsuario()" style="font-size:.72rem;padding:.4rem .9rem;">+ Nuevo usuario</button>
+        </div>
       </div>
       <div id="usuarios-lista" style="max-height:420px;overflow-y:auto;padding:.5rem 0;"></div>
     </div>
     <div class="modal-footer">
       <button class="btn-accion sec" onclick="cerrarModal('modal-usuarios')">Cerrar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ MODAL IMPORTAR USUARIOS DESDE EXCEL / CSV (admin) ══ -->
+<div class="modal-overlay" id="modal-importar-usuarios">
+  <div class="modal-box" style="max-width:900px;">
+    <div class="modal-head">
+      <div class="modal-title">📥 Importar usuarios desde Excel</div>
+      <button class="modal-close" onclick="cerrarImportarUsuarios()">✕</button>
+    </div>
+    <div class="modal-body" id="imp-body">
+
+      <div id="imp-paso-archivo">
+        <div style="font-size:.8rem;color:var(--text);line-height:1.6;margin-bottom:.9rem;">
+          Elegí el archivo con los usuarios (<strong>.xlsx</strong> o <strong>.csv</strong>). Necesita, por cada persona: nombre, email y contraseña. Cargo y delegación son opcionales.
+        </div>
+        <div class="form-field">
+          <input type="file" id="imp-archivo" accept=".xlsx,.csv" onchange="impLeerArchivo(this.files[0])" style="font-size:.8rem;padding:.4rem 0;color:var(--text);">
+        </div>
+        <div style="font-size:.7rem;color:var(--muted);line-height:1.55;padding:.6rem .8rem;background:var(--cream);border:1px solid var(--border);border-radius:6px;">
+          🔒 El archivo se lee en tu navegador. Las contraseñas no se muestran ni se guardan: solo se usan para crear cada cuenta y se descartan al terminar o al cerrar esta ventana. Todas las cuentas se crean con rol <strong>Usuario</strong>.
+        </div>
+      </div>
+
+      <div id="imp-paso-revision" style="display:none;">
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:.6rem;margin-bottom:.8rem;">
+          <div class="form-field" style="margin:0;"><label>Nombre y apellido</label><select id="imp-col-nombre" onchange="impReconstruir()"></select></div>
+          <div class="form-field" style="margin:0;"><label>Email</label><select id="imp-col-email" onchange="impReconstruir()"></select></div>
+          <div class="form-field" style="margin:0;"><label>Contraseña</label><select id="imp-col-pass" onchange="impReconstruir()"></select></div>
+          <div class="form-field" style="margin:0;"><label>Cargo <span style="font-weight:400;">(opcional)</span></label><select id="imp-col-cargo" onchange="impReconstruir()"></select></div>
+          <div class="form-field" style="margin:0;"><label>Delegación <span style="font-weight:400;">(opcional)</span></label><select id="imp-col-deleg" onchange="impReconstruir()"></select></div>
+        </div>
+        <label style="display:flex;align-items:flex-start;gap:.5rem;font-size:.74rem;color:var(--text);margin-bottom:.7rem;cursor:pointer;">
+          <input type="checkbox" id="imp-deleg-en-cargo" checked onchange="impReconstruir()" style="margin-top:.15rem;">
+          <span>Guardar la delegación junto al cargo, ej. <em>Auditor (Azul)</em>. El perfil del portal no tiene un campo de delegación aparte.</span>
+        </label>
+        <div id="imp-resumen" style="font-size:.78rem;font-weight:600;color:var(--navy);margin-bottom:.5rem;"></div>
+        <div id="imp-aviso-deleg" style="display:none;font-size:.7rem;color:#92600A;background:#FEF3DC;border:1px solid rgba(201,150,58,.35);border-radius:6px;padding:.45rem .7rem;margin-bottom:.6rem;"></div>
+        <div style="max-height:330px;overflow:auto;border:1px solid var(--border);border-radius:6px;">
+          <table class="imp-tabla">
+            <thead><tr><th>#</th><th>Nombre</th><th>Email</th><th>Cargo a guardar</th><th>Contraseña</th><th>Estado</th></tr></thead>
+            <tbody id="imp-filas"></tbody>
+          </table>
+        </div>
+        <div id="imp-progreso" style="display:none;margin-top:.8rem;">
+          <div style="height:6px;background:var(--border);border-radius:3px;overflow:hidden;"><div id="imp-barra" style="height:100%;width:0%;background:var(--gold);transition:width .25s;"></div></div>
+          <div id="imp-prog-txt" style="font-size:.72rem;color:var(--muted);margin-top:.35rem;"></div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-accion sec" id="imp-btn-cerrar" onclick="cerrarImportarUsuarios()">Cancelar</button>
+      <button class="btn-accion sec" id="imp-btn-detener" style="display:none;" onclick="impDetener()">Detener</button>
+      <button class="btn-accion sec" id="imp-btn-csv" style="display:none;" onclick="impDescargarResultado()">⬇ Descargar resultado</button>
+      <button class="btn-accion" id="imp-btn-crear" style="display:none;" onclick="impCrear()">Crear usuarios</button>
     </div>
   </div>
 </div>
@@ -4495,6 +4564,371 @@ async function guardarUsuario() {
     }
   }
   setTimeout(()=>{ cerrarModal('modal-nuevo-usuario'); abrirModal('modal-usuarios'); cargarUsuarios(); document.getElementById('nu-email').disabled = false; setMsg('nu-msg','',''); },1200);
+}
+
+
+// ══ IMPORTACIÓN MASIVA DE USUARIOS (admin) ═════════════════════════════════
+// Lee un .xlsx o .csv EN EL NAVEGADOR (sin librerías externas ni subir el
+// archivo a ningún lado) y crea las cuentas de a una llamando a la misma Edge
+// Function que usa "+ Nuevo usuario" (hyper-responder), que valida que quien
+// llama sea admin. Las contraseñas viven solo en memoria y se descartan al
+// terminar o al cerrar la ventana; nunca se muestran ni se registran.
+const IMP = { cabeceras: [], filas: [], items: [], corriendo: false, detener: false, terminado: false };
+
+function impNorm(s) { return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim(); }
+
+// ── Lectura de .xlsx (zip + XML) ────────────────────────────────────────────
+function impZipIndice(buf) {
+  const dv = new DataView(buf), u8 = new Uint8Array(buf);
+  let eocd = -1;
+  for(let i = buf.byteLength - 22; i >= Math.max(0, buf.byteLength - 65557); i--) {
+    if(dv.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+  }
+  if(eocd < 0) throw new Error('El archivo no es un .xlsx válido.');
+  const total = dv.getUint16(eocd + 10, true);
+  let p = dv.getUint32(eocd + 16, true);
+  const ent = {};
+  for(let k = 0; k < total; k++) {
+    if(dv.getUint32(p, true) !== 0x02014b50) break;
+    const metodo = dv.getUint16(p + 10, true), csize = dv.getUint32(p + 20, true), usize = dv.getUint32(p + 24, true);
+    const nlen = dv.getUint16(p + 28, true), elen = dv.getUint16(p + 30, true), clen = dv.getUint16(p + 32, true);
+    const lho = dv.getUint32(p + 42, true);
+    const nombre = new TextDecoder().decode(u8.subarray(p + 46, p + 46 + nlen));
+    ent[nombre] = { metodo, csize, usize, lho };
+    p += 46 + nlen + elen + clen;
+  }
+  return ent;
+}
+async function impZipTexto(buf, ent, nombre) {
+  const e = ent[nombre];
+  if(!e) return null;
+  if(e.usize > 30 * 1024 * 1024) throw new Error('El archivo es demasiado grande.');
+  const dv = new DataView(buf), u8 = new Uint8Array(buf);
+  const nlen = dv.getUint16(e.lho + 26, true), elen = dv.getUint16(e.lho + 28, true);
+  const ini = e.lho + 30 + nlen + elen;
+  const datos = u8.subarray(ini, ini + e.csize);
+  if(e.metodo === 0) return new TextDecoder().decode(datos);
+  if(e.metodo !== 8) throw new Error('El archivo usa una compresión no soportada.');
+  if(typeof DecompressionStream === 'undefined') throw new Error('Tu navegador no puede leer .xlsx. Guardá el archivo como .csv e importalo de nuevo.');
+  const flujo = new Blob([datos]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+  return await new Response(flujo).text();
+}
+function impXml(txt) {
+  const doc = new DOMParser().parseFromString(txt, 'application/xml');
+  if(doc.getElementsByTagName('parsererror').length) throw new Error('El archivo está dañado o no es un .xlsx válido.');
+  return doc;
+}
+function impColIdx(ref) {
+  const m = /^([A-Z]+)/.exec(ref || '');
+  if(!m) return 0;
+  let n = 0;
+  for(const ch of m[1]) n = n * 26 + (ch.charCodeAt(0) - 64);
+  return n - 1;
+}
+async function impLeerXlsx(buf) {
+  const ent = impZipIndice(buf);
+  const NS_REL = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
+  // Hoja: la primera del libro
+  let rutaHoja = 'xl/worksheets/sheet1.xml';
+  try {
+    const wb = impXml(await impZipTexto(buf, ent, 'xl/workbook.xml'));
+    const rels = impXml(await impZipTexto(buf, ent, 'xl/_rels/workbook.xml.rels'));
+    const sh = wb.getElementsByTagName('sheet')[0];
+    const rid = sh && (sh.getAttributeNS(NS_REL, 'id') || sh.getAttribute('r:id'));
+    for(const r of Array.from(rels.getElementsByTagName('Relationship'))) {
+      if(r.getAttribute('Id') === rid) {
+        const t = r.getAttribute('Target') || '';
+        rutaHoja = t.startsWith('/') ? t.slice(1) : 'xl/' + t.replace(/^\.\//, '');
+      }
+    }
+  } catch(e) { /* se usa sheet1.xml */ }
+  if(!ent[rutaHoja]) {
+    const alt = Object.keys(ent).filter(n => /^xl\/worksheets\/[^/]+\.xml$/.test(n)).sort()[0];
+    if(!alt) throw new Error('No se encontró ninguna hoja en el archivo.');
+    rutaHoja = alt;
+  }
+  // Textos compartidos
+  const sst = [];
+  const txtSst = await impZipTexto(buf, ent, 'xl/sharedStrings.xml');
+  if(txtSst) {
+    for(const si of Array.from(impXml(txtSst).getElementsByTagName('si'))) {
+      sst.push(Array.from(si.getElementsByTagName('t')).map(t => t.textContent).join(''));
+    }
+  }
+  const hoja = impXml(await impZipTexto(buf, ent, rutaHoja));
+  const filas = [];
+  for(const row of Array.from(hoja.getElementsByTagName('row'))) {
+    const fila = [];
+    let sig = 0;
+    for(const c of Array.from(row.getElementsByTagName('c'))) {
+      const idx = c.getAttribute('r') ? impColIdx(c.getAttribute('r')) : sig;
+      const tipo = c.getAttribute('t');
+      const v = c.getElementsByTagName('v')[0];
+      let val = '';
+      if(tipo === 'inlineStr') val = Array.from(c.getElementsByTagName('t')).map(t => t.textContent).join('');
+      else if(v) {
+        val = v.textContent;
+        if(tipo === 's') val = sst[parseInt(val, 10)] ?? '';
+        else if(tipo === 'b') val = val === '1' ? 'VERDADERO' : 'FALSO';
+      }
+      fila[idx] = val;
+      sig = idx + 1;
+    }
+    filas.push(fila);
+  }
+  return filas;
+}
+
+// ── Lectura de .csv ─────────────────────────────────────────────────────────
+function impLeerCsv(texto) {
+  texto = texto.replace(/^﻿/, '');
+  const primera = texto.split(/\r?\n/, 1)[0] || '';
+  const sep = ((primera.match(/;/g) || []).length > (primera.match(/,/g) || []).length) ? ';' : ',';
+  const filas = []; let fila = [], campo = '', comillas = false;
+  for(let i = 0; i < texto.length; i++) {
+    const ch = texto[i];
+    if(comillas) {
+      if(ch === '"') { if(texto[i + 1] === '"') { campo += '"'; i++; } else comillas = false; }
+      else campo += ch;
+    } else if(ch === '"') comillas = true;
+    else if(ch === sep) { fila.push(campo); campo = ''; }
+    else if(ch === '\n' || ch === '\r') {
+      if(ch === '\r' && texto[i + 1] === '\n') i++;
+      fila.push(campo); campo = ''; filas.push(fila); fila = [];
+    } else campo += ch;
+  }
+  if(campo !== '' || fila.length) { fila.push(campo); filas.push(fila); }
+  return filas;
+}
+
+// ── Flujo ───────────────────────────────────────────────────────────────────
+function abrirImportarUsuarios() {
+  if(!esAdmin()) return;
+  impReiniciar();
+  cerrarModal('modal-usuarios');
+  abrirModal('modal-importar-usuarios');
+}
+function impReiniciar() {
+  IMP.cabeceras = []; IMP.filas = []; IMP.items = [];
+  IMP.corriendo = false; IMP.detener = false; IMP.terminado = false;
+  const f = document.getElementById('imp-archivo'); if(f) f.value = '';
+  document.getElementById('imp-paso-archivo').style.display = 'block';
+  document.getElementById('imp-paso-revision').style.display = 'none';
+  document.getElementById('imp-progreso').style.display = 'none';
+  document.getElementById('imp-filas').innerHTML = '';
+  document.getElementById('imp-btn-crear').style.display = 'none';
+  document.getElementById('imp-btn-csv').style.display = 'none';
+  document.getElementById('imp-btn-detener').style.display = 'none';
+  const c = document.getElementById('imp-btn-cerrar'); c.style.display = ''; c.textContent = 'Cancelar';
+}
+function impDescartarClaves() {
+  IMP.items.forEach(it => { it.pass = ''; });
+  IMP.filas = [];
+}
+function cerrarImportarUsuarios() {
+  if(IMP.corriendo && !confirm('Hay usuarios creándose. Si cerrás ahora, se detiene la importación. ¿Cerrar?')) return;
+  IMP.detener = true;
+  impDescartarClaves();
+  const f = document.getElementById('imp-archivo'); if(f) f.value = '';
+  cerrarModal('modal-importar-usuarios');
+  abrirModal('modal-usuarios');
+  cargarUsuarios();
+}
+
+async function impLeerArchivo(archivo) {
+  if(!archivo || !esAdmin()) return;
+  try {
+    if(archivo.size > 5 * 1024 * 1024) throw new Error('El archivo es demasiado grande (máx. 5 MB).');
+    const buf = await archivo.arrayBuffer();
+    let filas;
+    if(/\.csv$/i.test(archivo.name)) {
+      let txt = new TextDecoder('utf-8').decode(buf);
+      if(txt.includes('�')) txt = new TextDecoder('windows-1252').decode(buf);
+      filas = impLeerCsv(txt);
+    } else if(/\.xlsx$/i.test(archivo.name)) {
+      filas = await impLeerXlsx(buf);
+    } else throw new Error('Formato no soportado. Usá .xlsx o .csv.');
+    filas = filas.map(f => Array.from(f, c => String(c ?? '').trim()))
+                 .filter(f => f.some(c => c !== ''));
+    if(filas.length < 2) throw new Error('El archivo no tiene filas de datos.');
+    if(filas.length > 501) throw new Error('El archivo tiene más de 500 filas. Dividilo en partes.');
+    const ancho = Math.max(...filas.map(f => f.length));
+    IMP.cabeceras = Array.from({ length: ancho }, (_, i) => filas[0][i] || ('Columna ' + (i + 1) + ' (sin título)'));
+    IMP.filas = filas.slice(1).map(f => Array.from({ length: ancho }, (_, i) => f[i] || ''));
+    impPrepararMapeo();
+    document.getElementById('imp-paso-archivo').style.display = 'none';
+    document.getElementById('imp-paso-revision').style.display = 'block';
+    impReconstruir();
+  } catch(e) {
+    impReiniciar();
+    alert('No se pudo leer el archivo: ' + (e.message || e));
+  }
+}
+
+function impPrepararMapeo() {
+  const H = IMP.cabeceras, usadas = new Set();
+  const tomar = (pred) => { const i = H.findIndex((h, k) => !usadas.has(k) && pred(impNorm(h))); if(i >= 0) usadas.add(i); return i; };
+  const email = tomar(h => /correo|e-?mail|mail/.test(h));
+  const deleg = tomar(h => /delegac|sede/.test(h));
+  const cargo = tomar(h => /cargo|funcion/.test(h));
+  let pass = tomar(h => /contrase|clave|password|pass/.test(h));
+  const nombre = tomar(h => /nombre|apellido/.test(h));
+  if(pass < 0) {
+    // Sin encabezado reconocible: si queda una sola columna candidata, se propone esa
+    const resto = H.map((h, k) => k).filter(k => !usadas.has(k) && !/marca|fecha|hora|temporal|timestamp/.test(impNorm(H[k])));
+    if(resto.length === 1) pass = resto[0];
+  }
+  const llenar = (id, valor, opcional) => {
+    const s = document.getElementById(id);
+    s.innerHTML = (opcional ? '<option value="-1">— ninguna —</option>' : '<option value="-1">— elegir —</option>') +
+      H.map((h, k) => `<option value="${k}">${esc(h)}</option>`).join('');
+    s.value = String(valor);
+  };
+  llenar('imp-col-nombre', nombre, false);
+  llenar('imp-col-email', email, false);
+  llenar('imp-col-pass', pass, false);
+  llenar('imp-col-cargo', cargo, true);
+  llenar('imp-col-deleg', deleg, true);
+}
+
+// Unifica grafías de una misma delegación (Zarate / Zárate → la que lleva tilde)
+function impUnificarDelegaciones(valores) {
+  const grupos = {};
+  valores.forEach(v => { if(v) { const k = impNorm(v); (grupos[k] = grupos[k] || new Set()).add(v); } });
+  const canon = {}, avisos = [];
+  Object.entries(grupos).forEach(([k, set]) => {
+    const vars = Array.from(set);
+    const elegido = vars.slice().sort((a, b) => (b.replace(/[\x00-\x7F]/g, '').length - a.replace(/[\x00-\x7F]/g, '').length))[0];
+    vars.forEach(v => { canon[v] = elegido; });
+    if(vars.length > 1) avisos.push(vars.join(' / ') + ' → ' + elegido);
+  });
+  return { canon, avisos };
+}
+
+function impReconstruir() {
+  const col = id => parseInt(document.getElementById(id).value, 10);
+  const cN = col('imp-col-nombre'), cE = col('imp-col-email'), cP = col('imp-col-pass'), cC = col('imp-col-cargo'), cD = col('imp-col-deleg');
+  const enCargo = document.getElementById('imp-deleg-en-cargo').checked;
+  const { canon, avisos } = impUnificarDelegaciones(cD >= 0 ? IMP.filas.map(f => f[cD]) : []);
+  const visto = new Set();
+  IMP.items = IMP.filas.map((f, i) => {
+    const errores = [];
+    const nombre = cN >= 0 ? f[cN].replace(/\s+/g, ' ').trim() : '';
+    const email = cE >= 0 ? f[cE].trim().toLowerCase() : '';
+    const pass = cP >= 0 ? f[cP] : '';
+    const cargoBase = cC >= 0 ? f[cC].trim() : '';
+    const deleg = cD >= 0 ? (canon[f[cD]] || '') : '';
+    let cargo = cargoBase;
+    if(enCargo && deleg) cargo = cargoBase ? `${cargoBase} (${deleg})` : deleg;
+    if(cN < 0 || cE < 0 || cP < 0) errores.push('Falta elegir una columna obligatoria');
+    else {
+      if(!nombre) errores.push('Falta el nombre');
+      if(!email) errores.push('Falta el email');
+      else if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) errores.push('Email con formato inválido');
+      else if(visto.has(email)) errores.push('Email repetido en el archivo');
+      if(email) visto.add(email);
+      if(!pass) errores.push('Falta la contraseña');
+      else if(pass.length < 8) errores.push('La contraseña tiene menos de 8 caracteres');
+      else if(pass.length > 72) errores.push('La contraseña tiene más de 72 caracteres');
+      else if(pass !== pass.trim()) errores.push('La contraseña tiene espacios al principio o al final');
+    }
+    if(cargo.length > 150) errores.push('Cargo demasiado largo');
+    return { n: i + 1, nombre, email, pass, cargo, errores, estado: errores.length ? 'invalida' : 'pend', detalle: errores.join('. ') };
+  });
+  const av = document.getElementById('imp-aviso-deleg');
+  av.style.display = avisos.length ? 'block' : 'none';
+  av.textContent = avisos.length ? 'Se unificaron grafías de delegaciones: ' + avisos.join(' · ') : '';
+  impPintar();
+}
+
+function impPintar() {
+  const tot = IMP.items.length;
+  const ok = IMP.items.filter(i => i.estado === 'ok').length;
+  const mal = IMP.items.filter(i => i.estado === 'invalida' || i.estado === 'error').length;
+  const pend = IMP.items.filter(i => i.estado === 'pend').length;
+  document.getElementById('imp-resumen').textContent = IMP.terminado
+    ? `Resultado: ${ok} creados · ${IMP.items.filter(i => i.estado === 'error').length} con error · ${IMP.items.filter(i => i.estado === 'invalida').length} omitidos por datos inválidos · ${IMP.items.filter(i => i.estado === 'omitida').length} sin procesar`
+    : `${tot} filas · ${pend} listas para crear · ${IMP.items.filter(i => i.estado === 'invalida').length} con problemas`;
+  document.getElementById('imp-filas').innerHTML = IMP.items.map((it, k) => {
+    const est = { pend: ['imp-pend', 'Lista'], ok: ['imp-ok', '✅ Creado'], error: ['imp-err', '❌ Error'], invalida: ['imp-err', '⚠ Revisar'], omitida: ['imp-pend', 'Sin procesar'], creando: ['imp-pend', 'Creando…'] }[it.estado];
+    return `<tr class="${it.estado === 'invalida' || it.estado === 'error' ? 'imp-mal' : ''}" id="imp-fila-${k}">
+      <td>${it.n}</td><td>${esc(it.nombre)}</td><td>${esc(it.email)}</td><td>${esc(it.cargo)}</td>
+      <td>${it.pass || IMP.terminado ? '••••••••' : ''}</td>
+      <td><span class="${est[0]}">${est[1]}</span>${it.detalle ? `<span class="imp-det ${it.estado === 'ok' ? '' : 'imp-err'}">${esc(it.detalle)}</span>` : ''}</td></tr>`;
+  }).join('');
+  const bc = document.getElementById('imp-btn-crear');
+  bc.style.display = (!IMP.corriendo && pend > 0 && !IMP.terminado) ? '' : 'none';
+  bc.textContent = `Crear ${pend} usuario${pend === 1 ? '' : 's'}`;
+  bc.disabled = IMP.corriendo;
+}
+
+function impDetener() { IMP.detener = true; document.getElementById('imp-btn-detener').disabled = true; }
+
+async function impCrear() {
+  if(!esAdmin() || IMP.corriendo) return;
+  const lista = IMP.items.filter(i => i.estado === 'pend');
+  if(!lista.length) return;
+  const invalidas = IMP.items.filter(i => i.estado === 'invalida').length;
+  if(!confirm(`Se van a crear ${lista.length} cuentas con rol Usuario.` + (invalidas ? `\n${invalidas} fila(s) con problemas se omiten.` : '') + '\n\n¿Continuar?')) return;
+  IMP.corriendo = true; IMP.detener = false;
+  document.getElementById('imp-progreso').style.display = 'block';
+  document.getElementById('imp-btn-crear').style.display = 'none';
+  const bd = document.getElementById('imp-btn-detener'); bd.style.display = ''; bd.disabled = false;
+  document.getElementById('imp-btn-cerrar').style.display = 'none';
+  document.querySelectorAll('#imp-paso-revision select, #imp-deleg-en-cargo').forEach(e => e.disabled = true);
+  let hechas = 0;
+  for(const it of lista) {
+    if(IMP.detener) break;
+    it.estado = 'creando'; impPintar();
+    document.getElementById('imp-prog-txt').textContent = `Creando ${hechas + 1} de ${lista.length}…`;
+    try {
+      let res, json;
+      for(let intento = 0; intento < 2; intento++) {
+        const { data: { session } } = await sb.auth.getSession();
+        if(!session) throw new Error('Se cerró la sesión. Volvé a ingresar.');
+        res = await fetch(`${SUPA_URL}/functions/v1/hyper-responder`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${session.access_token}` },
+          body: JSON.stringify({ nombre: it.nombre, cargo: it.cargo, email: it.email, password: it.pass, rol: 'usuario' }),
+        });
+        json = await res.json().catch(() => ({}));
+        if(res.status === 429 && intento === 0) { await new Promise(r => setTimeout(r, 4000)); continue; }
+        break;
+      }
+      if(!res.ok || json.error) { it.estado = 'error'; it.detalle = String(json.error || ('Error ' + res.status)).slice(0, 180); }
+      else { it.estado = 'ok'; it.detalle = ''; await logAct('crear', 'usuarios', `Nuevo usuario ${it.nombre} (${it.email})`); }
+    } catch(e) { it.estado = 'error'; it.detalle = String(e.message || e).slice(0, 180); }
+    it.pass = '';
+    hechas++;
+    document.getElementById('imp-barra').style.width = Math.round(hechas / lista.length * 100) + '%';
+    impPintar();
+    await new Promise(r => setTimeout(r, 350));
+  }
+  IMP.items.forEach(it => { if(it.estado === 'pend') it.estado = 'omitida'; });
+  const creados = IMP.items.filter(i => i.estado === 'ok').length;
+  const errores = IMP.items.filter(i => i.estado === 'error').length;
+  await logAct('crear', 'usuarios', `Importación masiva: ${creados} creados, ${errores} con error`);
+  IMP.corriendo = false; IMP.terminado = true;
+  impDescartarClaves();
+  document.getElementById('imp-prog-txt').textContent = IMP.detener ? 'Importación detenida.' : 'Importación terminada.';
+  document.getElementById('imp-btn-detener').style.display = 'none';
+  document.getElementById('imp-btn-csv').style.display = '';
+  const c = document.getElementById('imp-btn-cerrar'); c.style.display = ''; c.textContent = 'Cerrar';
+  impPintar();
+}
+
+// Resultado descargable: SIN contraseñas
+function impDescargarResultado() {
+  const celda = v => { v = String(v ?? ''); if(/^[=+\-@]/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"'; };
+  const nombresEstado = { ok: 'Creado', error: 'Error', invalida: 'Omitido (datos inválidos)', omitida: 'Sin procesar', pend: 'Pendiente' };
+  const lineas = [['N°', 'Nombre', 'Email', 'Cargo', 'Estado', 'Detalle'].map(celda).join(';')]
+    .concat(IMP.items.map(i => [i.n, i.nombre, i.email, i.cargo, nombresEstado[i.estado] || i.estado, i.detalle].map(celda).join(';')));
+  const blob = new Blob(['﻿' + lineas.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = 'resultado-importacion-usuarios.csv';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
 }
 
 async function toggleActivoUsuario(uid, activo, nombre) {
