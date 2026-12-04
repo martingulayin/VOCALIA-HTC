@@ -296,6 +296,11 @@ main{flex:1;}
 .herr-vermas:hover{text-decoration:underline;}
 .herr-sindesc{font-size:.78rem;color:var(--muted);font-style:italic;}
 .herr-meta{display:flex;align-items:center;justify-content:space-between;gap:.6rem;margin-top:auto;padding-top:.8rem;}
+.herr-autor{margin-top:.8rem;padding-top:.7rem;border-top:1px solid var(--border);display:flex;align-items:flex-start;gap:.5rem;min-width:0;}
+.herr-autor svg{width:1.05rem;height:1.05rem;flex:none;color:var(--gold);margin-top:.1rem;}
+.herr-autor-lab{display:block;font-size:.55rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);line-height:1.2;}
+.herr-autor-nom{display:block;font-size:.78rem;font-weight:600;color:var(--navy);line-height:1.35;overflow-wrap:anywhere;}
+.herr-autor + .herr-meta{margin-top:0;padding-top:.7rem;}
 .herr-fecha{display:flex;align-items:center;gap:.35rem;font-size:.66rem;color:var(--muted);}
 .herr-fecha svg,.herr-btn svg,.herr-ib svg{width:1em;height:1em;flex:none;}
 .herr-iconos{display:flex;gap:.35rem;}
@@ -3232,6 +3237,7 @@ body.modo-invitado #banner-invitado{display:flex;}
     </div>
     <div class="modal-body">
       <div class="form-field"><label>Nombre</label><input type="text" id="h-nombre" placeholder="Ej: Asistente Virtual HTC"></div>
+      <div class="form-field"><label>Autor / Expositor <span style="font-weight:400;color:var(--muted);">(opcional)</span></label><input type="text" id="h-autor" maxlength="150" placeholder="Ej: Cr. Ramón Sanz — Delegación Pigüé"></div>
       <div class="form-field"><label>Tipo</label>
         <select id="h-tipo">
           <option value="asistente">🤖 Asistente Virtual / IA</option>
@@ -4279,13 +4285,13 @@ function mostrarResultados(q) {
 
   // ── Herramientas ──────────────────────────────────────────────────────────
   const herrs = (typeof HERRAMIENTAS !== 'undefined' ? HERRAMIENTAS : []).filter(h =>
-    norm(h.nombre||'').includes(ql) || norm(h.desc||'').includes(ql)
+    norm(h.nombre||'').includes(ql) || norm(h.desc||'').includes(ql) || norm(h.autor||'').includes(ql)
   ).slice(0,2);
   if(herrs.length) grupos.push({
     titulo:'Herramientas digitales', items: herrs.map(h => ({
       icon:'🔧',
       titulo: hl(h.nombre||'', q),
-      meta: esc(h.desc ? h.desc.slice(0,70)+(h.desc.length>70?'…':'') : ''),
+      meta: esc(h.autor ? 'Autor: ' + h.autor : (h.desc ? h.desc.slice(0,70)+(h.desc.length>70?'…':'') : '')),
       tag:'herramienta', tagCls:'busq-tag-normativa',
       accion: () => { switchTab('herramientas'); cerrarBuscador(); }
     }))
@@ -5410,7 +5416,7 @@ async function cargarHerramientas() {
     let link = h.link || null, archivo = h.archivo || null;
     // Datos viejos: un archivo subido estaba en 'link' con accion='descargar'
     if(!archivo && h.accion === 'descargar' && /\/storage\/v1\/object\//.test(link || '')) { archivo = link; link = null; }
-    return { id: h.id, nombre: h.nombre, tipo: h.tipo, desc: h.descripcion,
+    return { id: h.id, nombre: h.nombre, autor: h.autor || '', tipo: h.tipo, desc: h.descripcion,
              link, archivo, accion: h.accion, actualizado: fmtFechaHerr(h.actualizado) };
   });
   renderHerramientas();
@@ -7324,6 +7330,7 @@ const HERR_ICO = {
   dl:   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/><path d="m7 11 5 5 5-5"/><path d="M12 4v12"/></svg>',
   edit: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L18.5 9.5a2.1 2.1 0 0 0-3-3L5 17v3z"/><path d="m13.5 6.5 3 3"/></svg>',
   del:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16"/><path d="M10 11v6M14 11v6"/><path d="M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2l1-12"/><path d="M9 7V4h6v3"/></svg>',
+  user: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>',
   clock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
 };
 
@@ -7371,6 +7378,7 @@ function renderHerramientas() {
       </div>
       <div class="herr-body">
         ${h.desc ? `<div class="herr-desc clamp">${herrLinkificar(h.desc)}</div><button type="button" class="herr-vermas" onclick="herrToggleDesc(this)">Ver más</button>` : `<div class="herr-sindesc">Sin descripción</div>`}
+        ${h.autor ? `<div style="flex:1 1 auto;"></div><div class="herr-autor">${HERR_ICO.user}<div style="min-width:0;"><span class="herr-autor-lab">Autor</span><span class="herr-autor-nom">${esc(h.autor)}</span></div></div>` : ''}
         <div class="herr-meta">
           <div class="herr-fecha">${HERR_ICO.clock}<span>${esc(h.actualizado)}</span></div>
           <div class="herr-iconos">
@@ -7408,6 +7416,7 @@ const HERR_MAX_MB = 50;
 
 async function guardarHerramienta() {
   const nombre  = document.getElementById('h-nombre').value.trim();
+  const autor   = (document.getElementById('h-autor')?.value || '').trim();
   const desc    = document.getElementById('h-desc').value.trim();
   let   link    = document.getElementById('h-link').value.trim();
   const tipo    = document.getElementById('h-tipo').value;
@@ -7456,13 +7465,15 @@ async function guardarHerramienta() {
 
   if(SUPABASE_LISTO) {
     const payload = { nombre, tipo, descripcion: desc, link: link || '', archivo: archivoUrl, accion, actualizado: fechaISO };
+    // 'autor' se envía solo si hay algo que guardar o borrar (así nada se rompe si la columna aún no existe)
+    if(autor || hPrev?.autor) payload.autor = autor || null;
     if(hPrev) {
       const { error } = await sb.from('herramientas').update(payload).eq('id', hPrev.id);
       if(error){
         if(filePath) await sb.storage.from('documentos Vocalia').remove([filePath]);
         setMsg('h-msg','❌ Error al actualizar: ' + error.message,'err'); return;
       }
-      HERRAMIENTAS[parseInt(editIdx)] = { ...hPrev, nombre, tipo, desc, link: link || null, archivo: archivoUrl, accion, actualizado: fechaHoy };
+      HERRAMIENTAS[parseInt(editIdx)] = { ...hPrev, nombre, autor, tipo, desc, link: link || null, archivo: archivoUrl, accion, actualizado: fechaHoy };
       if(reemplazaArchivo) await borrarArchivoSiCorresponde(archivoViejo);
       setMsg('h-msg','✅ Actualizada.','ok');
     } else {
@@ -7471,18 +7482,18 @@ async function guardarHerramienta() {
         if(filePath) await sb.storage.from('documentos Vocalia').remove([filePath]);
         setMsg('h-msg','❌ Error al guardar: ' + error.message,'err'); return;
       }
-      HERRAMIENTAS.unshift({ id: data.id, nombre, tipo, desc, link: link || null, archivo: archivoUrl, accion, actualizado: fechaHoy });
+      HERRAMIENTAS.unshift({ id: data.id, nombre, autor, tipo, desc, link: link || null, archivo: archivoUrl, accion, actualizado: fechaHoy });
       setMsg('h-msg','✅ Herramienta agregada.','ok');
     }
   } else {
-    const nueva = { id: Date.now(), nombre, tipo, desc, link: link || null, archivo: archivoUrl, accion, actualizado: fechaHoy };
+    const nueva = { id: Date.now(), nombre, autor, tipo, desc, link: link || null, archivo: archivoUrl, accion, actualizado: fechaHoy };
     if(hPrev) HERRAMIENTAS[parseInt(editIdx)] = { ...hPrev, ...nueva, id: hPrev.id };
     else HERRAMIENTAS.unshift(nueva);
     setMsg('h-msg','✅ Herramienta agregada.','ok');
   }
   setTimeout(()=>{
     cerrarModal('modal-herramienta'); renderHerramientas();
-    limpiar(['h-nombre','h-desc','h-link']);
+    limpiar(['h-nombre','h-autor','h-desc','h-link']);
     if(document.getElementById('h-archivo')) document.getElementById('h-archivo').value='';
     const q = document.getElementById('h-quitar-archivo'); if(q) q.checked = false;
     document.getElementById('h-archivo-actual').style.display = 'none';
@@ -7495,6 +7506,7 @@ async function guardarHerramienta() {
 function editarHerramienta(idx) {
   const h = HERRAMIENTAS[idx];
   document.getElementById('h-nombre').value = h.nombre;
+  if(document.getElementById('h-autor')) document.getElementById('h-autor').value = h.autor || '';
   document.getElementById('h-tipo').value   = h.tipo;
   document.getElementById('h-desc').value   = h.desc||'';
   document.getElementById('h-link').value   = h.link||'';
