@@ -629,6 +629,16 @@ main{flex:1;}
 .tag-presencial{background:#D1FAE5;color:#065F46;}
 .tag-virtual{background:#DBEAFE;color:#1E40AF;}
 .tag-area{background:var(--cream);color:var(--navy);border:1px solid var(--border);}
+/* Jornada Mar del Plata: se muestra dentro de la solapa, no como ventana emergente */
+#cpanel-jornada #modal-jornadas.modal-overlay{position:static;display:block;background:none;backdrop-filter:none;padding:0;z-index:auto;margin-top:1.2rem;}
+#cpanel-jornada #modal-jornadas .modal-box{max-width:none !important;max-height:none !important;animation:none;border:1px solid var(--border);box-shadow:none;}
+@media(max-width:700px){
+  #panel-capacitaciones > .seccion-wrap > .cap-subtabs{overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;}
+  #panel-capacitaciones > .seccion-wrap > .cap-subtabs::-webkit-scrollbar{display:none;}
+  #panel-capacitaciones > .seccion-wrap > .cap-subtabs .cap-subtab{flex:0 0 auto;white-space:nowrap;padding:.65rem .9rem;}
+}
+#cpanel-jornada #modal-jornadas .modal-close,
+#cpanel-jornada #modal-jornadas .modal-footer{display:none;}
 .cap-info{min-width:0;}
 .cap-anio{font-size:.57rem;font-weight:600;letter-spacing:.08em;color:#4A6A8A;margin-top:.1rem;}
 .cap-realizada .cap-fecha-box{background:#3B4B5F;min-width:58px;}
@@ -2236,6 +2246,7 @@ body.modo-invitado #banner-invitado{display:flex;}
     <div class="cap-subtabs">
       <button class="cap-subtab active" id="csubtab-proximas" onclick="switchCapTab('proximas')">📅 Próximas capacitaciones</button>
       <button class="cap-subtab" id="csubtab-realizadas" onclick="switchCapTab('realizadas')">🎓 Capacitaciones realizadas</button>
+      <button class="cap-subtab" id="csubtab-jornada" onclick="switchCapTab('jornada')">🏛️ Jornada Mar del Plata</button>
     </div>
 
     <!-- ── Próximas (informativo) ── -->
@@ -2243,7 +2254,6 @@ body.modo-invitado #banner-invitado{display:flex;}
       <div class="seccion-header" style="margin-top:1.2rem;">
         <div class="seccion-title">Próximas capacitaciones</div>
         <div style="display:flex;gap:.6rem;flex-wrap:wrap;">
-          <button class="btn-accion sec" onclick="abrirJornadas()">🏛️ Jornada Mar del Plata</button>
           <button class="btn-accion" onclick="abrirModal('modal-capacitacion')">+ Agregar</button>
         </div>
       </div>
@@ -2257,6 +2267,141 @@ body.modo-invitado #banner-invitado{display:flex;}
         <button class="btn-accion" onclick="abrirCapRealizada()">+ Agregar capacitación realizada</button>
       </div>
       <div class="cap-list" id="cap-list-realizadas"></div>
+    </div>
+
+    <!-- ── Jornada Mar del Plata (antes era una ventana emergente) ── -->
+    <div id="cpanel-jornada" style="display:none;">
+<!-- ══ MODAL JORNADAS ══ -->
+<div class="modal-overlay" id="modal-jornadas">
+  <div class="modal-box" style="max-width:720px;">
+    <div class="modal-head" style="background:var(--navy);border-radius:.9rem .9rem 0 0;">
+      <div>
+        <div style="font-size:.58rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:rgba(74,158,224,.7);margin-bottom:.2rem;">Vocalía Municipalidades "B" · HTC PBA</div>
+        <div class="modal-title" style="color:#fff;font-size:1.3rem;">🎓 Jornadas de Capacitación</div>
+        <div style="font-size:.72rem;color:#4A6A8A;margin-top:.15rem;">Municipalidades "A" y "B" · Edición <span id="jornada-anio">2026</span></div>
+      </div>
+      <button class="modal-close" style="color:#4A6A8A;" onclick="cerrarModal('modal-jornadas')">✕</button>
+    </div>
+
+    <!-- Subtabs internos -->
+    <div class="jsubtabs">
+      <button class="jornada-subtab active" id="jstab-info"     onclick="switchJornadaTab('info')">📋 Información general</button>
+      <button class="jornada-subtab"        id="jstab-programa" onclick="switchJornadaTab('programa')">🗓️ Programa</button>
+      <button class="jornada-subtab"        id="jstab-comisiones" onclick="switchJornadaTab('comisiones')">👥 Comisiones</button>
+      <button class="jornada-subtab"        id="jstab-trabajos" onclick="switchJornadaTab('trabajos')">📄 Trabajos</button>
+      <button class="jornada-subtab"        id="jstab-material" onclick="switchJornadaTab('material')">📚 Material</button>
+    </div>
+
+    <div class="modal-body" style="padding:0;min-height:300px;">
+
+      <!-- Avisos generales (error de carga, estado) -->
+      <div id="jornada-aviso" class="javiso" style="display:none;"></div>
+
+      <!-- ── Info general ── -->
+      <div id="jpanel-info" style="padding:1.4rem 1.5rem;">
+        <div id="jornada-borrador" class="jborrador" style="display:none;">
+          <strong>Borrador.</strong> Los demás usuarios ven "Próximamente" hasta que marques la jornada como publicada en <em>Editar datos</em>.
+        </div>
+        <div id="jornada-pendiente" style="text-align:center;padding:2rem 1rem;">
+          <div style="font-size:2.5rem;margin-bottom:.8rem;">🗓️</div>
+          <div style="font-size:1rem;font-weight:700;color:var(--navy);margin-bottom:.4rem;">Jornadas <span id="jp-anio">2026</span> — Próximamente</div>
+          <div style="font-size:.82rem;color:var(--muted);max-width:420px;margin:0 auto;line-height:1.65;">
+            Las fechas, lugar y programa de la edición <span id="jp-anio2">2026</span> serán publicados aquí en cuanto estén confirmados.
+          </div>
+        </div>
+        <div id="jornada-info-datos" style="display:none;">
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:.8rem;margin-bottom:1.3rem;">
+            <div style="background:var(--navy);border-radius:7px;padding:.9rem;text-align:center;">
+              <div style="font-size:.6rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#4A6A8A;margin-bottom:.3rem;">Edición</div>
+              <div style="font-size:1.3rem;font-weight:700;color:var(--gold);font-family:'Inter',sans-serif;" id="ji-edicion">—</div>
+            </div>
+            <div style="background:var(--navy);border-radius:7px;padding:.9rem;text-align:center;">
+              <div style="font-size:.6rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#4A6A8A;margin-bottom:.3rem;">Fechas</div>
+              <div style="font-size:.85rem;font-weight:700;color:#fff;" id="ji-fechas">—</div>
+            </div>
+            <div style="background:var(--navy);border-radius:7px;padding:.9rem;text-align:center;">
+              <div style="font-size:.6rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#4A6A8A;margin-bottom:.3rem;">Lugar</div>
+              <div style="font-size:.82rem;font-weight:700;color:#fff;" id="ji-lugar">—</div>
+            </div>
+            <div style="background:var(--navy);border-radius:7px;padding:.9rem;text-align:center;">
+              <div style="font-size:.6rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#4A6A8A;margin-bottom:.3rem;">Trabajos</div>
+              <div style="font-size:1.3rem;font-weight:700;color:var(--gold);font-family:'Inter',sans-serif;" id="ji-ntrabajos">—</div>
+            </div>
+          </div>
+          <div style="background:var(--cream);border-radius:7px;padding:1rem 1.2rem;">
+            <div style="font-size:.65rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:.5rem;">Descripción</div>
+            <div style="font-size:.84rem;color:var(--text);line-height:1.7;white-space:pre-line;" id="ji-desc">—</div>
+          </div>
+        </div>
+        <div class="jbar jadmin" style="margin-top:1rem;">
+          <button class="btn-accion sec" onclick="abrirJornadaDatos()">✏️ Editar datos</button>
+        </div>
+      </div>
+
+      <!-- ── Programa ── -->
+      <div id="jpanel-programa" style="padding:1.4rem 1.5rem;display:none;">
+        <div class="jbar jadmin">
+          <button class="btn-accion" onclick="abrirJornadaBloque()">+ Bloque del programa</button>
+          <button class="btn-accion sec" onclick="abrirJornadaAdjunto('programa')">📎 Adjuntar archivo o link</button>
+        </div>
+        <div id="jp-pendiente" style="text-align:center;padding:2rem 1rem;color:var(--muted);font-size:.85rem;font-style:italic;">
+          El programa de la jornada será publicado aquí cuando esté disponible.
+        </div>
+        <div id="jp-dias" style="display:none;flex-direction:column;gap:1.1rem;"></div>
+        <div id="jp-adjuntos-wrap" style="display:none;">
+          <div class="jsec-titulo">Material del programa</div>
+          <div id="jp-adjuntos" class="jlista"></div>
+        </div>
+      </div>
+
+      <!-- ── Comisiones ── -->
+      <div id="jpanel-comisiones" style="padding:1.4rem 1.5rem;display:none;">
+        <div class="jbar jadmin">
+          <button class="btn-accion" onclick="abrirJornadaComision()">+ Agregar comisión</button>
+          <button class="btn-accion sec" onclick="abrirJornadaAdjunto('comisiones')">📎 Adjuntar archivo o link</button>
+        </div>
+        <div id="jc-pendiente" style="text-align:center;padding:2rem 1rem;color:var(--muted);font-size:.85rem;font-style:italic;">
+          La composición de las comisiones será publicada aquí cuando esté disponible.
+        </div>
+        <div id="jc-lista" style="display:none;flex-direction:column;gap:.9rem;"></div>
+        <div id="jc-adjuntos-wrap" style="display:none;">
+          <div class="jsec-titulo">Material de las comisiones</div>
+          <div id="jc-adjuntos" class="jlista"></div>
+        </div>
+      </div>
+
+      <!-- ── Trabajos ── -->
+      <div id="jpanel-trabajos" style="padding:1.4rem 1.5rem;display:none;">
+        <div class="jbar jadmin">
+          <button class="btn-accion" onclick="abrirJornadaAdjunto('trabajos')">+ Agregar trabajo</button>
+        </div>
+        <div id="jt-pendiente" style="text-align:center;padding:2rem 1rem;color:var(--muted);font-size:.85rem;font-style:italic;">
+          Los trabajos presentados serán publicados aquí una vez finalizada la jornada.
+        </div>
+        <div id="jt-lista" style="display:none;flex-direction:column;gap:.7rem;"></div>
+      </div>
+
+      <!-- ── Material de capacitación ── -->
+      <div id="jpanel-material" style="padding:1.4rem 1.5rem;display:none;">
+        <div class="jbar jadmin">
+          <button class="btn-accion" onclick="abrirJornadaAdjunto('material')">+ Agregar material</button>
+          <button class="btn-accion sec" onclick="abrirJornadaImportar()">📚 Traer de Material de capacitaciones</button>
+        </div>
+        <div id="jm-pendiente" style="text-align:center;padding:2rem 1rem;color:var(--muted);font-size:.85rem;font-style:italic;">
+          El material de capacitación de la jornada será publicado aquí.
+        </div>
+        <div id="jm-lista" class="jlista" style="display:none;"></div>
+      </div>
+
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn-accion sec" onclick="cerrarModal('modal-jornadas')">Cerrar</button>
+      <button class="btn-accion" onclick="switchTab('capacitaciones');cerrarModal('modal-jornadas')">Ver capacitaciones →</button>
+    </div>
+  </div>
+</div>
+
     </div>
 
   </div>
@@ -2882,137 +3027,6 @@ body.modo-invitado #banner-invitado{display:flex;}
         <div id="avisos-historial-list"><div class="hist-empty">Cargando…</div></div>
       </div>
 
-    </div>
-  </div>
-</div>
-
-<!-- ══ MODAL JORNADAS ══ -->
-<div class="modal-overlay" id="modal-jornadas">
-  <div class="modal-box" style="max-width:720px;">
-    <div class="modal-head" style="background:var(--navy);border-radius:.9rem .9rem 0 0;">
-      <div>
-        <div style="font-size:.58rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:rgba(74,158,224,.7);margin-bottom:.2rem;">Vocalía Municipalidades "B" · HTC PBA</div>
-        <div class="modal-title" style="color:#fff;font-size:1.3rem;">🎓 Jornadas de Capacitación</div>
-        <div style="font-size:.72rem;color:#4A6A8A;margin-top:.15rem;">Municipalidades "A" y "B" · Edición <span id="jornada-anio">2026</span></div>
-      </div>
-      <button class="modal-close" style="color:#4A6A8A;" onclick="cerrarModal('modal-jornadas')">✕</button>
-    </div>
-
-    <!-- Subtabs internos -->
-    <div class="jsubtabs">
-      <button class="jornada-subtab active" id="jstab-info"     onclick="switchJornadaTab('info')">📋 Información general</button>
-      <button class="jornada-subtab"        id="jstab-programa" onclick="switchJornadaTab('programa')">🗓️ Programa</button>
-      <button class="jornada-subtab"        id="jstab-comisiones" onclick="switchJornadaTab('comisiones')">👥 Comisiones</button>
-      <button class="jornada-subtab"        id="jstab-trabajos" onclick="switchJornadaTab('trabajos')">📄 Trabajos</button>
-      <button class="jornada-subtab"        id="jstab-material" onclick="switchJornadaTab('material')">📚 Material</button>
-    </div>
-
-    <div class="modal-body" style="padding:0;min-height:300px;">
-
-      <!-- Avisos generales (error de carga, estado) -->
-      <div id="jornada-aviso" class="javiso" style="display:none;"></div>
-
-      <!-- ── Info general ── -->
-      <div id="jpanel-info" style="padding:1.4rem 1.5rem;">
-        <div id="jornada-borrador" class="jborrador" style="display:none;">
-          <strong>Borrador.</strong> Los demás usuarios ven "Próximamente" hasta que marques la jornada como publicada en <em>Editar datos</em>.
-        </div>
-        <div id="jornada-pendiente" style="text-align:center;padding:2rem 1rem;">
-          <div style="font-size:2.5rem;margin-bottom:.8rem;">🗓️</div>
-          <div style="font-size:1rem;font-weight:700;color:var(--navy);margin-bottom:.4rem;">Jornadas <span id="jp-anio">2026</span> — Próximamente</div>
-          <div style="font-size:.82rem;color:var(--muted);max-width:420px;margin:0 auto;line-height:1.65;">
-            Las fechas, lugar y programa de la edición <span id="jp-anio2">2026</span> serán publicados aquí en cuanto estén confirmados.
-          </div>
-        </div>
-        <div id="jornada-info-datos" style="display:none;">
-          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:.8rem;margin-bottom:1.3rem;">
-            <div style="background:var(--navy);border-radius:7px;padding:.9rem;text-align:center;">
-              <div style="font-size:.6rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#4A6A8A;margin-bottom:.3rem;">Edición</div>
-              <div style="font-size:1.3rem;font-weight:700;color:var(--gold);font-family:'Inter',sans-serif;" id="ji-edicion">—</div>
-            </div>
-            <div style="background:var(--navy);border-radius:7px;padding:.9rem;text-align:center;">
-              <div style="font-size:.6rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#4A6A8A;margin-bottom:.3rem;">Fechas</div>
-              <div style="font-size:.85rem;font-weight:700;color:#fff;" id="ji-fechas">—</div>
-            </div>
-            <div style="background:var(--navy);border-radius:7px;padding:.9rem;text-align:center;">
-              <div style="font-size:.6rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#4A6A8A;margin-bottom:.3rem;">Lugar</div>
-              <div style="font-size:.82rem;font-weight:700;color:#fff;" id="ji-lugar">—</div>
-            </div>
-            <div style="background:var(--navy);border-radius:7px;padding:.9rem;text-align:center;">
-              <div style="font-size:.6rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#4A6A8A;margin-bottom:.3rem;">Trabajos</div>
-              <div style="font-size:1.3rem;font-weight:700;color:var(--gold);font-family:'Inter',sans-serif;" id="ji-ntrabajos">—</div>
-            </div>
-          </div>
-          <div style="background:var(--cream);border-radius:7px;padding:1rem 1.2rem;">
-            <div style="font-size:.65rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:.5rem;">Descripción</div>
-            <div style="font-size:.84rem;color:var(--text);line-height:1.7;white-space:pre-line;" id="ji-desc">—</div>
-          </div>
-        </div>
-        <div class="jbar jadmin" style="margin-top:1rem;">
-          <button class="btn-accion sec" onclick="abrirJornadaDatos()">✏️ Editar datos</button>
-        </div>
-      </div>
-
-      <!-- ── Programa ── -->
-      <div id="jpanel-programa" style="padding:1.4rem 1.5rem;display:none;">
-        <div class="jbar jadmin">
-          <button class="btn-accion" onclick="abrirJornadaBloque()">+ Bloque del programa</button>
-          <button class="btn-accion sec" onclick="abrirJornadaAdjunto('programa')">📎 Adjuntar archivo o link</button>
-        </div>
-        <div id="jp-pendiente" style="text-align:center;padding:2rem 1rem;color:var(--muted);font-size:.85rem;font-style:italic;">
-          El programa de la jornada será publicado aquí cuando esté disponible.
-        </div>
-        <div id="jp-dias" style="display:none;flex-direction:column;gap:1.1rem;"></div>
-        <div id="jp-adjuntos-wrap" style="display:none;">
-          <div class="jsec-titulo">Material del programa</div>
-          <div id="jp-adjuntos" class="jlista"></div>
-        </div>
-      </div>
-
-      <!-- ── Comisiones ── -->
-      <div id="jpanel-comisiones" style="padding:1.4rem 1.5rem;display:none;">
-        <div class="jbar jadmin">
-          <button class="btn-accion" onclick="abrirJornadaComision()">+ Agregar comisión</button>
-          <button class="btn-accion sec" onclick="abrirJornadaAdjunto('comisiones')">📎 Adjuntar archivo o link</button>
-        </div>
-        <div id="jc-pendiente" style="text-align:center;padding:2rem 1rem;color:var(--muted);font-size:.85rem;font-style:italic;">
-          La composición de las comisiones será publicada aquí cuando esté disponible.
-        </div>
-        <div id="jc-lista" style="display:none;flex-direction:column;gap:.9rem;"></div>
-        <div id="jc-adjuntos-wrap" style="display:none;">
-          <div class="jsec-titulo">Material de las comisiones</div>
-          <div id="jc-adjuntos" class="jlista"></div>
-        </div>
-      </div>
-
-      <!-- ── Trabajos ── -->
-      <div id="jpanel-trabajos" style="padding:1.4rem 1.5rem;display:none;">
-        <div class="jbar jadmin">
-          <button class="btn-accion" onclick="abrirJornadaAdjunto('trabajos')">+ Agregar trabajo</button>
-        </div>
-        <div id="jt-pendiente" style="text-align:center;padding:2rem 1rem;color:var(--muted);font-size:.85rem;font-style:italic;">
-          Los trabajos presentados serán publicados aquí una vez finalizada la jornada.
-        </div>
-        <div id="jt-lista" style="display:none;flex-direction:column;gap:.7rem;"></div>
-      </div>
-
-      <!-- ── Material de capacitación ── -->
-      <div id="jpanel-material" style="padding:1.4rem 1.5rem;display:none;">
-        <div class="jbar jadmin">
-          <button class="btn-accion" onclick="abrirJornadaAdjunto('material')">+ Agregar material</button>
-          <button class="btn-accion sec" onclick="abrirJornadaImportar()">📚 Traer de Material de capacitaciones</button>
-        </div>
-        <div id="jm-pendiente" style="text-align:center;padding:2rem 1rem;color:var(--muted);font-size:.85rem;font-style:italic;">
-          El material de capacitación de la jornada será publicado aquí.
-        </div>
-        <div id="jm-lista" class="jlista" style="display:none;"></div>
-      </div>
-
-    </div>
-
-    <div class="modal-footer">
-      <button class="btn-accion sec" onclick="cerrarModal('modal-jornadas')">Cerrar</button>
-      <button class="btn-accion" onclick="switchTab('capacitaciones');cerrarModal('modal-jornadas')">Ver capacitaciones →</button>
     </div>
   </div>
 </div>
@@ -3716,6 +3730,18 @@ body.modo-invitado #banner-invitado{display:flex;}
       <div class="form-field"><label>Lugar <span style="font-weight:400;color:var(--muted);">(opcional)</span></label><input type="text" id="c-lugar" placeholder="Ej: Sede Central, Zoom, IPAP…"></div>
       <div class="form-field"><label>Área / Destinatarios <span style="font-weight:400;color:var(--muted);">(opcional)</span></label><input type="text" id="c-area" placeholder="Ej: Todo el personal, Auditores…"></div>
       <div class="form-field"><label>Descripción <span style="font-weight:400;color:var(--muted);">(opcional)</span></label><textarea id="c-desc" rows="2" placeholder="Descripción breve…"></textarea></div>
+      <div style="margin-top:.3rem;padding-top:.9rem;border-top:1px solid var(--border);">
+        <div style="font-size:.63rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:.7rem;">📚 Material del curso <span style="font-weight:400;">(opcional)</span></div>
+        <div class="form-field">
+          <label>Subir archivos <span style="font-weight:400;color:var(--muted);">(podés elegir varios · máx. 50 MB c/u)</span></label>
+          <input type="file" id="c-mat-archivos" multiple accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.zip,.mp4"
+            style="font-size:.78rem;padding:.35rem 0;color:var(--text);">
+        </div>
+        <div class="form-grid">
+          <div class="form-field"><label>Link externo</label><input type="url" id="c-mat-link" placeholder="https://… (Drive, OneDrive, YouTube)"></div>
+          <div class="form-field"><label>Título del link</label><input type="text" id="c-mat-link-titulo" placeholder="Ej: Carpeta del curso"></div>
+        </div>
+      </div>
       <div class="form-msg" id="c-msg"></div>
       <input type="hidden" id="c-edit-idx" value="">
     </div>
@@ -5839,6 +5865,55 @@ eliminarNormativa = async function(id) {
   NORMATIVA = NORMATIVA.filter(n => n.id !== id); renderNormativa();
 };
 
+
+// ── Material cargado desde el formulario de la capacitación ───────────────
+function capTipoPorArchivo(nombre) {
+  const e = (nombre.split('.').pop() || '').toLowerCase();
+  if(['ppt','pptx'].includes(e)) return 'presentacion';
+  if(['mp4','mov','avi'].includes(e)) return 'video';
+  if(['pdf','doc','docx','xls','xlsx','txt'].includes(e)) return 'documento';
+  return 'otro';
+}
+async function cargarMaterialDesdeFormCap(capId) {
+  const archivos = Array.from(document.getElementById('c-mat-archivos')?.files || []);
+  const link  = (document.getElementById('c-mat-link')?.value || '').trim();
+  const linkT = (document.getElementById('c-mat-link-titulo')?.value || '').trim();
+  const res = { ok: 0, fallos: [] };
+  if(!archivos.length && !link) return res;
+  const yo = getUserName();
+
+  async function guardarFila(titulo, url, tipo) {
+    const { data, error } = await sb.from('material_capacitaciones').insert({
+      titulo, link: url, tipo, descripcion: '', cap: capId, cap_id: capId,
+      autor_id: usuarioActual?.id, autor_nombre: yo,
+    }).select().single();
+    if(error) throw new Error(error.message);
+    MATERIAL.push({ id: data.id, titulo, link: url, tipo, desc: '', cap: capId });
+    await logAct('crear','material',`Material "${titulo}" agregado`);
+    res.ok++;
+  }
+
+  for(const f of archivos) {
+    try {
+      if(f.size > 50*1024*1024) throw new Error('supera los 50 MB');
+      const filePath = `capacitaciones/${capId}/${Date.now()}_${nombreArchivoSeguro(f.name)}`;
+      const { error: upErr } = await sb.storage.from('documentos Vocalia')
+        .upload(filePath, f, { cacheControl: '3600', upsert: false });
+      if(upErr) throw new Error(upErr.message);
+      const { data: signed } = await sb.storage.from('documentos Vocalia').createSignedUrl(filePath, 31536000);
+      await guardarFila(f.name.replace(/\.[^.]+$/, ''), signed?.signedUrl || filePath, capTipoPorArchivo(f.name));
+    } catch(e) { res.fallos.push(`${f.name}: ${e.message}`); }
+  }
+  if(link) {
+    try {
+      if(!/^https?:\/\//i.test(link)) throw new Error('el link debe empezar con http:// o https://');
+      const tipo = /youtube\.com|youtu\.be|vimeo\.com/i.test(link) ? 'video' : 'documento';
+      await guardarFila(linkT || 'Material del curso', link, tipo);
+    } catch(e) { res.fallos.push(`Link: ${e.message}`); }
+  }
+  return res;
+}
+
 // CAPACITACIONES
 guardarCapacitacion = async function() {
   const titulo     = document.getElementById('c-titulo').value.trim();
@@ -5851,6 +5926,7 @@ guardarCapacitacion = async function() {
   const area       = document.getElementById('c-area').value.trim();
   if(!titulo||!fecha){ setMsg('c-msg','Completá título y fecha.','err'); return; }
   const editIdx = document.getElementById('c-edit-idx').value;
+  let capIdGuardada = null;
   if(SUPABASE_LISTO) {
     if(editIdx !== '') {
       const c = CAPS[parseInt(editIdx)];
@@ -5860,6 +5936,7 @@ guardarCapacitacion = async function() {
       }).eq('id', c.id);
       if(updErr){ setMsg('c-msg','❌ Error al actualizar: ' + updErr.message,'err'); return; }
       CAPS[parseInt(editIdx)] = { ...c, titulo, fecha, modalidad, desc, area, horaInicio, horaFin, lugar };
+      capIdGuardada = c.id;
       // Sincronizar evento en cronograma
       if(c.eventoId) {
         await sb.from('eventos').update({
@@ -5876,6 +5953,7 @@ guardarCapacitacion = async function() {
         titulo, fecha, modalidad, descripcion: desc, area
       }).select().single();
       if(data) {
+        capIdGuardada = data.id;
         CAPS.unshift({ id:data.id, titulo, fecha, modalidad, desc, area, horaInicio, horaFin, lugar });
         // Crear evento en cronograma automáticamente (solo si la capacitación no es de fecha pasada)
         const esPasada = fecha < capHoyISO();
@@ -5912,8 +5990,14 @@ guardarCapacitacion = async function() {
     if(editIdx !== '') CAPS[parseInt(editIdx)] = { ...CAPS[parseInt(editIdx)], titulo, fecha, modalidad, desc, area };
     else CAPS.unshift({ id: Date.now(), titulo, fecha, modalidad, desc, area });
   }
-  setMsg('c-msg','✅ Guardada.','ok');
-  setTimeout(()=>{ cerrarModal('modal-capacitacion'); renderCaps(); limpiar(['c-titulo','c-fecha','c-desc','c-area','c-hora-inicio','c-hora-fin','c-lugar']); document.getElementById('c-edit-idx').value=''; document.querySelector('#modal-capacitacion .modal-title').textContent='Nueva capacitación'; capNotaPasada(); setMsg('c-msg','',''); },1100);
+  let matRes = { ok: 0, fallos: [] };
+  if(SUPABASE_LISTO && capIdGuardada) {
+    const hayMat = (document.getElementById('c-mat-archivos')?.files.length || 0) > 0 || (document.getElementById('c-mat-link')?.value || '').trim();
+    if(hayMat) { setMsg('c-msg','Subiendo material…',''); matRes = await cargarMaterialDesdeFormCap(capIdGuardada); }
+  }
+  if(matRes.fallos.length) setMsg('c-msg','⚠️ Capacitación guardada, pero no se pudo cargar: ' + matRes.fallos.join(' · ') + '. Podés reintentarlo con "+ Cargar material".','err');
+  else setMsg('c-msg','✅ Guardada' + (matRes.ok ? ' con ' + matRes.ok + ' material' + (matRes.ok===1?'':'es') : '') + '.','ok');
+  setTimeout(()=>{ cerrarModal('modal-capacitacion'); renderCaps(); limpiar(['c-titulo','c-fecha','c-desc','c-area','c-hora-inicio','c-hora-fin','c-lugar','c-mat-link','c-mat-link-titulo']); const _fa=document.getElementById('c-mat-archivos'); if(_fa) _fa.value=''; document.getElementById('c-edit-idx').value=''; document.querySelector('#modal-capacitacion .modal-title').textContent='Nueva capacitación'; capNotaPasada(); setMsg('c-msg','',''); }, matRes.fallos.length ? 6000 : 1100);
 };
 
 eliminarCap = async function(idx) {
@@ -8041,11 +8125,14 @@ const TIPO_MAT_LABEL = {
 let MATERIAL = [];
 
 function switchCapTab(tab) {
-  ['proximas','realizadas'].forEach(t => {
+  ['proximas','realizadas','jornada'].forEach(t => {
     document.getElementById('cpanel-'+t).style.display = t===tab ? 'block' : 'none';
     document.getElementById('csubtab-'+t).classList.toggle('active', t===tab);
   });
-  renderCaps();
+  const _st = document.getElementById('csubtab-'+tab);
+  if(_st && _st.scrollIntoView) _st.scrollIntoView({ block:'nearest', inline:'center' });
+  if(tab === 'jornada') { cargarJornadaPanel(); }
+  else { renderCaps(); }
 }
 
 // Abre el alta de una capacitación que ya se dio (para cargarle su material)
@@ -8430,11 +8517,15 @@ function switchJornadaTab(tab) {
   if(act && act.scrollIntoView) act.scrollIntoView({ block:'nearest', inline:'center' });
 }
 
-async function abrirJornadas() {
-  abrirModal('modal-jornadas');
+// La Jornada ahora vive en una solapa de Capacitaciones (antes era una ventana emergente)
+async function cargarJornadaPanel() {
   JORNADA.cargando = true;
   renderJornadas();
   await cargarJornadas();
+}
+function abrirJornadas() {
+  switchTab('capacitaciones');
+  switchCapTab('jornada');
 }
 
 function jornadaAviso(msg, ms) {
