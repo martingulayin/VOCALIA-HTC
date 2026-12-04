@@ -679,7 +679,9 @@ main{flex:1;}
 .cat-rrhh{color:var(--green);}
 .cat-general{color:var(--muted);}
 .nov-titulo{font-size:.9rem;font-weight:700;color:var(--navy);margin-bottom:.3rem;}
-.nov-texto{font-size:.8rem;color:var(--text);line-height:1.62;}
+.nov-texto{font-size:.8rem;color:var(--text);line-height:1.62;white-space:pre-line;overflow-wrap:anywhere;}
+.txt-link{color:#1F5E99;text-decoration:underline;font-weight:600;}
+.txt-link:hover{color:#0F2340;}
 .nov-fecha{font-size:.62rem;color:var(--muted);margin-top:.5rem;}
 
 /* ══ MODAL BASE ══ */
@@ -3978,6 +3980,18 @@ function escJs(v) {
     .replace(/\r?\n/g, ' ');
 }
 // Para URLs: bloquea javascript: y data: (salvo imágenes y PDF legítimos)
+// Convierte las direcciones http(s):// y www. de un texto en enlaces clicables.
+// Primero escapa todo el texto (esc), después arma los <a>: no se puede inyectar HTML.
+function linkificar(v) {
+  return esc(v).replace(/(https?:\/\/[^\s<]+|www\.[^\s<]+)/gi, function(m) {
+    var fin = '';
+    var corte = m.match(/[.,;:!?)\]]+$/);          // la puntuación final no es parte del link
+    if(corte) { fin = corte[0]; m = m.slice(0, -fin.length); }
+    var href = /^www\./i.test(m) ? 'https://' + m : m;
+    return '<a href="' + href + '" target="_blank" rel="noopener noreferrer" class="txt-link">' + m + '</a>' + fin;
+  });
+}
+
 function escUrl(v) {
   const s = String(v || '').trim();
   if (/^(https?:|mailto:|tel:|#|\/|\.\/)/i.test(s)) return esc(s);
@@ -8970,7 +8984,7 @@ function renderNovedades(){
     <div class="nov-card">
       <div class="nov-cat cat-${n.cat}">${catLabel[n.cat]||'General'}</div>
       <div class="nov-titulo">${esc(n.titulo)}</div>
-      <div class="nov-texto">${esc(n.texto)}</div>
+      <div class="nov-texto">${linkificar(n.texto)}</div>
       <div style="display:flex;align-items:center;justify-content:space-between;margin-top:.5rem;">
         <div class="nov-fecha">${esc(n.fecha)}</div>
         <div style="display:flex;gap:.4rem;">
